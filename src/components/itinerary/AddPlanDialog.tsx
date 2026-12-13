@@ -47,6 +47,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   const hasDays = days.length > 0;
 
@@ -101,6 +102,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     setStart("");
     setEnd("");
     setError("");
+    setConfirming(false);
     onClose();
   }
 
@@ -380,16 +382,32 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
           <p className={modal.fieldError} role="alert">
             {error}
           </p>
-          <div className={styles.actions}>
-            {editing && (
-              <button className={modal.textBtn} onClick={remove}>
-                Remove
+          {confirming ? (
+            <div className={styles.confirm} role="alertdialog" aria-labelledby="remove-confirm">
+              <p id="remove-confirm" className={styles.confirmText}>
+                Remove <strong>{title.trim() || "this item"}</strong> from your trip? This can't be undone.
+              </p>
+              <div className={styles.actions}>
+                <button className={styles.cancelBtn} onClick={() => setConfirming(false)} autoFocus>
+                  Keep it
+                </button>
+                <button className={`${styles.removeBtn} ${styles.saveWide}`} onClick={remove}>
+                  Yes, remove
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className={styles.actions}>
+              {editing && (
+                <button className={styles.removeBtn} onClick={() => setConfirming(true)}>
+                  Remove
+                </button>
+              )}
+              <button className={`${modal.saveBtn} ${styles.saveWide}`} onClick={save}>
+                {editing ? "Save changes" : when === "unsure" ? "Add to Play it by Ear" : "Add to itinerary"}
               </button>
-            )}
-            <button className={`${modal.saveBtn} ${styles.saveWide}`} onClick={save}>
-              {editing ? "Save changes" : when === "unsure" ? "Add to Play it by Ear" : "Add to itinerary"}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </dialog>
