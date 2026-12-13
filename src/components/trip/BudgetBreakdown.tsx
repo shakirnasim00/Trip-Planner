@@ -4,6 +4,7 @@ import { fmt, fmtTime, parseIso } from "@/lib/dates";
 import { formatCad } from "@/lib/money";
 import { updateTrip } from "@/lib/tripStore";
 import type { PlanKind, Trip } from "@/lib/types";
+import type { Editing } from "../itinerary/AddPlanDialog";
 import { PlanIcon } from "../icons";
 import styles from "./TripDetails.module.css";
 
@@ -11,14 +12,16 @@ interface Line {
   id: string;
   kind: PlanKind;
   title: string;
-  /** Where it sits: "Tue, Jan 12 · 9:30 AM" or "Play it by Ear" */
+  /** Where it sits: "Tue, Jan 12 · 9:30 AM" or "Wishlist" */
   when: string;
   cost: number | null;
   booked: boolean;
+  /** The item itself, for opening it in the edit overlay */
+  source: Editing;
 }
 
 /** Budget minus every itinerary item's cost, with each item's price and booked status. */
-export default function BudgetBreakdown({ trip }: { trip: Trip }) {
+export default function BudgetBreakdown({ trip, onEdit }: { trip: Trip; onEdit: (item: Editing) => void }) {
   const lines = itineraryLines(trip);
   const priced = lines.filter((l) => l.cost != null);
   const unpriced = lines.length - priced.length;
@@ -86,13 +89,15 @@ export default function BudgetBreakdown({ trip }: { trip: Trip }) {
       <ul className={styles.lineList}>
         {priced.map((l) => (
           <li key={l.id} className={`${styles.line} ${styles[l.kind]}`}>
-            <span className={styles.lineIcon}>
-              <PlanIcon kind={l.kind} />
-            </span>
-            <span className={styles.lineText}>
-              <strong>{l.title}</strong>
-              <span>{l.when}</span>
-            </span>
+            <button className={styles.lineBody} aria-label={`Edit ${l.title}`} onClick={() => onEdit(l.source)}>
+              <span className={styles.lineIcon}>
+                <PlanIcon kind={l.kind} />
+              </span>
+              <span className={styles.lineText}>
+                <strong>{l.title}</strong>
+                <span>{l.when}</span>
+              </span>
+            </button>
             <button
               className={`${styles.statusChip} ${l.booked ? styles.isBooked : ""}`}
               aria-pressed={l.booked}
@@ -110,7 +115,7 @@ export default function BudgetBreakdown({ trip }: { trip: Trip }) {
           + {unpriced} item{unpriced === 1 ? "" : "s"} without a price yet
         </p>
       )}
-      <p className={styles.chipHint}>Tap a price to mark it booked.</p>
+      <p className={styles.chipHint}>Tap an item to edit it, or its price to mark it booked.</p>
     </div>
   );
 }
@@ -119,7 +124,7 @@ function sum(lines: Line[]) {
   return lines.reduce((total, l) => total + l.cost!, 0);
 }
 
-/** Calendar plans in day/time order, then Play it by Ear items */
+/** Calendar plans in day/time order, then unscheduled (Wishlist) items */
 function itineraryLines(trip: Trip): Line[] {
   const plans = [...trip.plans]
     .sort((a, b) => (a.day + (a.start ?? "")).localeCompare(b.day + (b.start ?? "")))
@@ -132,16 +137,16 @@ function itineraryLines(trip: Trip): Line[] {
         .join(" · "),
       cost: p.cost,
       booked: p.booked,
+      source: { from: "plan" as const, plan: p },
     }));
-  const unscheduled = trip.todos
-    .filter((t) => t.kind)
-    .map((t) => ({
-      id: t.id,
-      kind: t.kind!,
-      title: t.text,
-      when: "Play it by Ear",
-      cost: t.cost ?? null,
-      booked: !!t.booked,
-    }));
+  const unscheduled = trip.todos.map((t) => ({
+    id: t.id,
+    kind: t.kind,
+    title: t.text,
+    when: "Wishlist",
+    cost: t.cost,
+    booked: t.booked,
+    source: { from: "todo" as const, todo: t },
+  }));
   return [...plans, ...unscheduled];
 }

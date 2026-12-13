@@ -1,15 +1,21 @@
 export type Party = "solo" | "duo" | "group";
 
+/**
+ * An unscheduled itinerary item: "Play it by Ear" on the itinerary, "Wishlist" on the trip page.
+ * Stored as `todos` so trips saved before the rename still load.
+ */
 export interface Todo {
   id: string;
   text: string;
+  /** Left over from the old "Things to do" checklist; no longer shown */
   done: boolean;
-  /** Set when added from the itinerary as "Not sure when"; these show under Play it by Ear */
-  kind?: PlanKind;
-  /** Cost in CAD, when it came from an unscheduled itinerary plan with a cost entered */
-  cost?: number | null;
-  /** Itinerary items only: whether it's been paid for / reserved */
-  booked?: boolean;
+  kind: PlanKind;
+  /** Cost in CAD, or null if not entered */
+  cost: number | null;
+  /** Whether it's been paid for / reserved */
+  booked: boolean;
+  /** Booking or info link (http/https), or null */
+  link: string | null;
 }
 
 export type PlanKind = "flight" | "stay" | "activity" | "road";
@@ -29,6 +35,15 @@ export interface Plan {
   cost: number | null;
   /** Whether it's been paid for / reserved; shown in the budget card */
   booked: boolean;
+  /** Booking or info link (http/https), or null */
+  link: string | null;
+}
+
+/** A "Before You Go" to-do, like packing or booking travel insurance */
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 export interface Invite {
@@ -49,6 +64,7 @@ export interface Trip {
   budget: number | null;
   todos: Todo[];
   plans: Plan[];
+  checklist: ChecklistItem[];
   invites: Invite[];
   createdAt: string;
 }

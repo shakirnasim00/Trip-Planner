@@ -47,6 +47,12 @@ export const ArrowRight = (p: P) => (
   </svg>
 );
 
+export const ExternalLinkIcon = (p: P) => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M18 5h9v9M27 5 14 18M23 19v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h6" />
+  </svg>
+);
+
 export const SearchIcon = (p: P) => (
   <svg {...base} fill="none" stroke="currentColor" strokeWidth={3} {...p}>
     <circle cx="13" cy="13" r="9" />

@@ -221,11 +221,75 @@ main.page { max-width: 1280px; }
 @keyframes stepBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 
 .question { font-size: 22px; font-weight: 600; letter-spacing: -0.2px; margin: 0 0 20px; }
-.nameRow + .question { margin-top: 28px; margin-bottom: 14px; }
+.detailRow + .question { margin-top: 28px; margin-bottom: 14px; }
 
 .nameRow { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 12px; }
 @media (max-width: 480px) { .nameRow { grid-template-columns: 1fr; } }
 .optional { font-style: normal; font-weight: 400; color: var(--muted); }
+
+/* Link + booked status */
+.detailRow { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 12px; margin-top: 16px; }
+@media (max-width: 480px) { .detailRow { grid-template-columns: 1fr; } }
+.linkBox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0 6px 0 14px;
+  background: var(--bg);
+}
+.linkBox:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.linkBox input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; }
+.openLink {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms;
+}
+.openLink:hover { background: var(--line); }
+.openLink svg { width: 12px; height: 12px; }
+
+/* Grey = not booked yet, soft green = booked; same colours as the budget card chips */
+.bookedToggle {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 14px 0 6px;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms, color 200ms;
+}
+.knob {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: background 200ms;
+}
+.knob svg { width: 14px; height: 14px; }
+.bookedToggle.isBooked { background: rgba(46, 158, 107, 0.16); color: #1B6B47; }
+.bookedToggle.isBooked .knob { background: #2E9E6B; }
 .cost { height: 48px; font-size: 16px; }
 .cost small { font-size: 12px; }
 

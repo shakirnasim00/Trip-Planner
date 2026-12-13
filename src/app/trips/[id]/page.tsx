@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
-import { ChevronLeft, ItineraryIcon } from "@/components/icons";
+import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
+import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
+import itinerary from "@/components/itinerary/Itinerary.module.css";
 import TripCover from "@/components/TripCover";
+import BeforeYouGo from "@/components/trip/BeforeYouGo";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
-import ThingsToDo from "@/components/trip/ThingsToDo";
 import TripNotFound from "@/components/trip/TripNotFound";
+import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
-import { longRange, nightsBetween } from "@/lib/dates";
+import { longRange, nightsBetween, tripDays } from "@/lib/dates";
 import { useHydrated, useTrip } from "@/lib/tripStore";
 import { PARTY_LABEL } from "@/lib/types";
 
@@ -21,6 +24,20 @@ export default function TripDetailsPage() {
   const trip = useTrip(id);
   const hydrated = useHydrated();
   const [editingDates, setEditingDates] = useState(false);
+  // null = closed; { editing: null } = adding a new item
+  const [planDialog, setPlanDialog] = useState<{ editing: Editing | null } | null>(null);
+  // After saving: where the new item went, for the confirmation toast
+  const [toast, setToast] = useState<"calendar" | "ear" | null>(null);
+
+  const start = trip?.start;
+  const end = trip?.end;
+  const days = useMemo(() => (start && end ? tripDays(start, end) : []), [start, end]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   if (!hydrated) return <Header />;
   if (!trip) return <TripNotFound />;
@@ -42,10 +59,16 @@ export default function TripDetailsPage() {
 
         <div className={styles.top}>
           <h1 className={styles.title}>Trip to {trip.destination}</h1>
-          <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
-            <ItineraryIcon />
-            See itinerary
-          </Link>
+          <div className={styles.topActions}>
+            <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
+              <ItineraryIcon />
+              See itinerary
+            </Link>
+            <button className={`${styles.outlineBtn} ${styles.solidBtn}`} onClick={() => setPlanDialog({ editing: null })}>
+              <PlusIcon />
+              Add activity
+            </button>
+          </div>
         </div>
 
         <div className={styles.photo}>
@@ -62,16 +85,37 @@ export default function TripDetailsPage() {
             </div>
             <p className={styles.meta}>{meta}</p>
             <WhosGoing trip={trip} />
+            <div className={`${styles.section} ${styles.lists}`}>
+              <Wishlist trip={trip} onEdit={(todo) => setPlanDialog({ editing: { from: "todo", todo } })} />
+              <BeforeYouGo trip={trip} />
+            </div>
           </div>
 
           <aside className={styles.side}>
-            <BudgetCard trip={trip} />
-            <ThingsToDo trip={trip} />
+            <BudgetCard trip={trip} onEdit={(editing) => setPlanDialog({ editing })} />
           </aside>
         </div>
       </main>
 
       <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
+      <AddPlanDialog
+        trip={trip}
+        days={days}
+        open={planDialog !== null}
+        editing={planDialog?.editing ?? null}
+        onClose={() => setPlanDialog(null)}
+        onSaved={setToast}
+      />
+
+      <div className={`${itinerary.toast} ${toast ? itinerary.toastIn : ""}`} role="status" aria-hidden={!toast}>
+        {toast === "ear" ? "Added to your Wishlist" : "Added to your itinerary"}
+        <Link
+          href={`/trips/${trip.id}/itinerary${toast === "ear" ? "#play-it-by-ear" : ""}`}
+          tabIndex={toast ? 0 : -1}
+        >
+          View
+        </Link>
+      </div>
     </>
   );
 }
