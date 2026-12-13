@@ -47,6 +47,10 @@
   transition: background 160ms;
 }
 .outlineBtn:hover { background: var(--fill); }
+.topActions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Same capsule as .outlineBtn, filled black */
+.solidBtn { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.solidBtn:hover { background: #000; }
 .outlineBtn svg { width: 16px; height: 16px; }
 
 .photo {

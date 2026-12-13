@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
-import { ChevronLeft, ItineraryIcon } from "@/components/icons";
+import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
+import AddPlanDialog from "@/components/itinerary/AddPlanDialog";
+import itinerary from "@/components/itinerary/Itinerary.module.css";
 import TripCover from "@/components/TripCover";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
@@ -12,7 +14,7 @@ import ThingsToDo from "@/components/trip/ThingsToDo";
 import TripNotFound from "@/components/trip/TripNotFound";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
-import { longRange, nightsBetween } from "@/lib/dates";
+import { longRange, nightsBetween, tripDays } from "@/lib/dates";
 import { useHydrated, useTrip } from "@/lib/tripStore";
 import { PARTY_LABEL } from "@/lib/types";
 
@@ -21,6 +23,19 @@ export default function TripDetailsPage() {
   const trip = useTrip(id);
   const hydrated = useHydrated();
   const [editingDates, setEditingDates] = useState(false);
+  const [adding, setAdding] = useState(false);
+  // After saving: where the new item went, for the confirmation toast
+  const [toast, setToast] = useState<"calendar" | "ear" | null>(null);
+
+  const start = trip?.start;
+  const end = trip?.end;
+  const days = useMemo(() => (start && end ? tripDays(start, end) : []), [start, end]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   if (!hydrated) return <Header />;
   if (!trip) return <TripNotFound />;
@@ -42,10 +57,16 @@ export default function TripDetailsPage() {
 
         <div className={styles.top}>
           <h1 className={styles.title}>Trip to {trip.destination}</h1>
-          <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
-            <ItineraryIcon />
-            See itinerary
-          </Link>
+          <div className={styles.topActions}>
+            <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
+              <ItineraryIcon />
+              See itinerary
+            </Link>
+            <button className={`${styles.outlineBtn} ${styles.solidBtn}`} onClick={() => setAdding(true)}>
+              <PlusIcon />
+              Add activity
+            </button>
+          </div>
         </div>
 
         <div className={styles.photo}>
@@ -72,6 +93,24 @@ export default function TripDetailsPage() {
       </main>
 
       <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
+      <AddPlanDialog
+        trip={trip}
+        days={days}
+        open={adding}
+        editing={null}
+        onClose={() => setAdding(false)}
+        onSaved={(unscheduled) => setToast(unscheduled ? "ear" : "calendar")}
+      />
+
+      <div className={`${itinerary.toast} ${toast ? itinerary.toastIn : ""}`} role="status" aria-hidden={!toast}>
+        {toast === "ear" ? "Added to Play it by Ear" : "Added to your itinerary"}
+        <Link
+          href={`/trips/${trip.id}/itinerary${toast === "ear" ? "#play-it-by-ear" : ""}`}
+          tabIndex={toast ? 0 : -1}
+        >
+          View
+        </Link>
+      </div>
     </>
   );
 }
