@@ -54,7 +54,14 @@ export default function DatesDialog({ trip, open, onClose }: Props) {
 
   function save() {
     if (!ready) return;
-    const moved: Todo[] = outside.map((p) => ({ id: p.id, text: p.title, done: false, kind: p.kind, cost: p.cost }));
+    const moved: Todo[] = outside.map((p) => ({
+      id: p.id,
+      text: p.title,
+      done: false,
+      kind: p.kind,
+      cost: p.cost,
+      booked: p.booked,
+    }));
     updateTrip(trip.id, {
       start: nextStart,
       end: nextEnd,

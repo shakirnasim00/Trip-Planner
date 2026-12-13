@@ -8,6 +8,8 @@ export interface Todo {
   kind?: PlanKind;
   /** Cost in CAD, when it came from an unscheduled itinerary plan with a cost entered */
   cost?: number | null;
+  /** Itinerary items only: whether it's been paid for / reserved */
+  booked?: boolean;
 }
 
 export type PlanKind = "flight" | "stay" | "activity" | "road";
@@ -25,6 +27,8 @@ export interface Plan {
   end: string | null;
   /** Cost in CAD, or null if not entered. Not shown on the calendar. */
   cost: number | null;
+  /** Whether it's been paid for / reserved; shown in the budget card */
+  booked: boolean;
 }
 
 export interface Invite {

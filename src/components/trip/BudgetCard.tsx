@@ -5,6 +5,7 @@ import { nightsBetween } from "@/lib/dates";
 import { formatCad } from "@/lib/money";
 import { updateTrip } from "@/lib/tripStore";
 import type { Trip } from "@/lib/types";
+import BudgetBreakdown from "./BudgetBreakdown";
 import styles from "./TripDetails.module.css";
 
 export default function BudgetCard({ trip }: { trip: Trip }) {
@@ -89,9 +90,10 @@ export default function BudgetCard({ trip }: { trip: Trip }) {
             {!trip.budget
               ? "Set a total so you can plan around it."
               : nights
-                ? `About ${formatCad(trip.budget / nights)} per night`
+                ? `About ${formatCad(Math.round(trip.budget / nights))} per night`
                 : "Tap the amount to change it"}
           </p>
+          <BudgetBreakdown trip={trip} />
         </>
       )}
     </section>

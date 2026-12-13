@@ -117,11 +117,12 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     const id = editing ? (editing.from === "plan" ? editing.plan.id : editing.todo.id) : newId();
     const wasTodo = editing?.from === "todo";
     const wasPlan = editing?.from === "plan";
+    const booked = editing ? (editing.from === "plan" ? editing.plan.booked : !!editing.todo.booked) : false;
 
     // An edit can move an item between the calendar (plans) and Play it by Ear (todos),
     // so drop it from the list it leaves and keep its place in the list it stays in.
     if (when === "unsure") {
-      const item: Todo = { id, text: name, done: wasTodo ? editing.todo.done : false, kind, cost: price };
+      const item: Todo = { id, text: name, done: wasTodo ? editing.todo.done : false, kind, cost: price, booked };
       updateTrip(trip.id, {
         plans: trip.plans.filter((p) => p.id !== id),
         todos: wasTodo ? trip.todos.map((t) => (t.id === id ? item : t)) : [...trip.todos, item],
@@ -140,6 +141,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         start: timed ? start : null,
         end: timed && end ? end : null,
         cost: price,
+        booked,
       };
       updateTrip(trip.id, {
         plans: wasPlan ? trip.plans.map((p) => (p.id === id ? plan : p)) : [...trip.plans, plan],
