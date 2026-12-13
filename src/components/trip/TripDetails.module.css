@@ -254,36 +254,24 @@
 .unpriced { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .chipHint { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
 
-/* Things to do */
-.todoEmpty { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
-.todoList { list-style: none; margin: 0; padding: 0; }
-.todo {
+/* Wishlist (same items as Play it by Ear on the itinerary) */
+.wishEmpty { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
+.wishList { list-style: none; margin: 0; padding: 0; }
+.wish { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.wish:hover .del { opacity: 1; }
+.wishBody {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.todo:first-child { padding-top: 0; }
-.todo:hover .del { opacity: 1; }
-.check {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
-  background: var(--bg);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  margin-top: -1px;
 }
-.check svg { width: 12px; height: 12px; opacity: 0; color: #fff; }
-.done .check { background: var(--ink); border-color: var(--ink); }
-.done .check svg { opacity: 1; }
-.todoText { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.done .todoText { color: var(--muted); text-decoration: line-through; }
+.wishBody:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 
 /* Who's going */
 .peopleRow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }

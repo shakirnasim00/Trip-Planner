@@ -3,9 +3,9 @@ import type { Todo, Trip } from "@/lib/types";
 import Capsule from "./Capsule";
 import styles from "./Itinerary.module.css";
 
-/** Plans added as "Not sure when" — they live in the trip's todos, tagged with a kind. */
+/** Plans added as "Not sure when" (the trip's todos). The trip page shows the same list as the Wishlist. */
 export default function PlayItByEar({ trip, onEdit }: { trip: Trip; onEdit: (todo: Todo) => void }) {
-  const items = trip.todos.filter((t) => t.kind);
+  const items = trip.todos;
 
   return (
     <section id="play-it-by-ear" className={styles.ear} aria-labelledby="ear-heading">
@@ -18,7 +18,7 @@ export default function PlayItByEar({ trip, onEdit }: { trip: Trip; onEdit: (tod
           {items.map((t) => (
             <li key={t.id}>
               <Capsule
-                kind={t.kind!}
+                kind={t.kind}
                 title={t.text}
                 onEdit={() => onEdit(t)}
                 onRemove={() => updateTrip(trip.id, { todos: trip.todos.filter((x) => x.id !== t.id) })}

@@ -11,7 +11,7 @@ interface Line {
   id: string;
   kind: PlanKind;
   title: string;
-  /** Where it sits: "Tue, Jan 12 · 9:30 AM" or "Play it by Ear" */
+  /** Where it sits: "Tue, Jan 12 · 9:30 AM" or "Wishlist" */
   when: string;
   cost: number | null;
   booked: boolean;
@@ -119,7 +119,7 @@ function sum(lines: Line[]) {
   return lines.reduce((total, l) => total + l.cost!, 0);
 }
 
-/** Calendar plans in day/time order, then Play it by Ear items */
+/** Calendar plans in day/time order, then unscheduled (Wishlist) items */
 function itineraryLines(trip: Trip): Line[] {
   const plans = [...trip.plans]
     .sort((a, b) => (a.day + (a.start ?? "")).localeCompare(b.day + (b.start ?? "")))
@@ -133,15 +133,13 @@ function itineraryLines(trip: Trip): Line[] {
       cost: p.cost,
       booked: p.booked,
     }));
-  const unscheduled = trip.todos
-    .filter((t) => t.kind)
-    .map((t) => ({
-      id: t.id,
-      kind: t.kind!,
-      title: t.text,
-      when: "Play it by Ear",
-      cost: t.cost ?? null,
-      booked: !!t.booked,
-    }));
+  const unscheduled = trip.todos.map((t) => ({
+    id: t.id,
+    kind: t.kind,
+    title: t.text,
+    when: "Wishlist",
+    cost: t.cost,
+    booked: t.booked,
+  }));
   return [...plans, ...unscheduled];
 }

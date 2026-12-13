@@ -17,8 +17,8 @@ interface Props {
   /** The item being edited, or null to add a new one */
   editing: Editing | null;
   onClose: () => void;
-  /** Called after saving; `unscheduled` means it was newly put under Play it by Ear */
-  onSaved: (unscheduled: boolean) => void;
+  /** Called after saving: where the item newly landed, or null if it was edited where it already was */
+  onSaved: (landed: "calendar" | "ear" | null) => void;
 }
 
 /** A calendar plan, or a "Not sure when" item (stored as a todo with a kind) */
@@ -70,10 +70,10 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         setEnd(p.end ?? "");
       } else if (editing?.from === "todo") {
         const t = editing.todo;
-        setKind(t.kind ?? "activity");
+        setKind(t.kind);
         setTitle(t.text);
         setCost(t.cost == null ? "" : String(t.cost));
-        setBooked(!!t.booked);
+        setBooked(t.booked);
         setLink(t.link ?? "");
         setDay(fallbackDay);
         setWhen("unsure");
@@ -158,7 +158,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         todos: trip.todos.filter((t) => t.id !== id),
       });
     }
-    onSaved(when === "unsure" && !wasTodo);
+    onSaved(when === "unsure" ? (wasTodo ? null : "ear") : wasPlan ? null : "calendar");
     ref.current?.close();
   }
 
@@ -331,8 +331,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
           {when === "unsure" ? (
             <p className={styles.hint}>
               {hasDays
-                ? "We'll keep it under Play it by Ear, below your calendar, so you can schedule it later."
-                : "Your trip doesn't have dates yet, so we'll keep it under Play it by Ear for now."}
+                ? "We'll keep it in Play it by Ear on the itinerary and your Wishlist on the trip page, so you can schedule it later."
+                : "Your trip doesn't have dates yet, so we'll keep it in Play it by Ear and your Wishlist for now."}
             </p>
           ) : (
             <div className={styles.whenFields} key={when}>

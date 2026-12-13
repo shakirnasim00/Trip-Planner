@@ -86,7 +86,7 @@ export default function ItineraryPage() {
         open={planDialog !== null}
         editing={planDialog?.editing ?? null}
         onClose={() => setPlanDialog(null)}
-        onSaved={(unscheduled) => setToast(unscheduled)}
+        onSaved={(landed) => setToast(landed === "ear")}
       />
       <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
 

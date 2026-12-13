@@ -5,13 +5,13 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
 import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
-import AddPlanDialog from "@/components/itinerary/AddPlanDialog";
+import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
 import itinerary from "@/components/itinerary/Itinerary.module.css";
 import TripCover from "@/components/TripCover";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
-import ThingsToDo from "@/components/trip/ThingsToDo";
 import TripNotFound from "@/components/trip/TripNotFound";
+import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
 import { longRange, nightsBetween, tripDays } from "@/lib/dates";
@@ -23,7 +23,8 @@ export default function TripDetailsPage() {
   const trip = useTrip(id);
   const hydrated = useHydrated();
   const [editingDates, setEditingDates] = useState(false);
-  const [adding, setAdding] = useState(false);
+  // null = closed; { editing: null } = adding a new item
+  const [planDialog, setPlanDialog] = useState<{ editing: Editing | null } | null>(null);
   // After saving: where the new item went, for the confirmation toast
   const [toast, setToast] = useState<"calendar" | "ear" | null>(null);
 
@@ -62,7 +63,7 @@ export default function TripDetailsPage() {
               <ItineraryIcon />
               See itinerary
             </Link>
-            <button className={`${styles.outlineBtn} ${styles.solidBtn}`} onClick={() => setAdding(true)}>
+            <button className={`${styles.outlineBtn} ${styles.solidBtn}`} onClick={() => setPlanDialog({ editing: null })}>
               <PlusIcon />
               Add activity
             </button>
@@ -87,7 +88,7 @@ export default function TripDetailsPage() {
 
           <aside className={styles.side}>
             <BudgetCard trip={trip} />
-            <ThingsToDo trip={trip} />
+            <Wishlist trip={trip} onEdit={(todo) => setPlanDialog({ editing: { from: "todo", todo } })} />
           </aside>
         </div>
       </main>
@@ -96,14 +97,14 @@ export default function TripDetailsPage() {
       <AddPlanDialog
         trip={trip}
         days={days}
-        open={adding}
-        editing={null}
-        onClose={() => setAdding(false)}
-        onSaved={(unscheduled) => setToast(unscheduled ? "ear" : "calendar")}
+        open={planDialog !== null}
+        editing={planDialog?.editing ?? null}
+        onClose={() => setPlanDialog(null)}
+        onSaved={setToast}
       />
 
       <div className={`${itinerary.toast} ${toast ? itinerary.toastIn : ""}`} role="status" aria-hidden={!toast}>
-        {toast === "ear" ? "Added to Play it by Ear" : "Added to your itinerary"}
+        {toast === "ear" ? "Added to your Wishlist" : "Added to your itinerary"}
         <Link
           href={`/trips/${trip.id}/itinerary${toast === "ear" ? "#play-it-by-ear" : ""}`}
           tabIndex={toast ? 0 : -1}
