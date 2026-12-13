@@ -5,10 +5,11 @@ import { nightsBetween } from "@/lib/dates";
 import { formatCad } from "@/lib/money";
 import { updateTrip } from "@/lib/tripStore";
 import type { Trip } from "@/lib/types";
+import type { Editing } from "../itinerary/AddPlanDialog";
 import BudgetBreakdown from "./BudgetBreakdown";
 import styles from "./TripDetails.module.css";
 
-export default function BudgetCard({ trip }: { trip: Trip }) {
+export default function BudgetCard({ trip, onEdit }: { trip: Trip; onEdit: (item: Editing) => void }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
@@ -93,7 +94,7 @@ export default function BudgetCard({ trip }: { trip: Trip }) {
                 ? `About ${formatCad(Math.round(trip.budget / nights))} per night`
                 : "Tap the amount to change it"}
           </p>
-          <BudgetBreakdown trip={trip} />
+          <BudgetBreakdown trip={trip} onEdit={onEdit} />
         </>
       )}
     </section>

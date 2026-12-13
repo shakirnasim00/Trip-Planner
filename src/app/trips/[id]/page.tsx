@@ -92,7 +92,7 @@ export default function TripDetailsPage() {
           </div>
 
           <aside className={styles.side}>
-            <BudgetCard trip={trip} />
+            <BudgetCard trip={trip} onEdit={(editing) => setPlanDialog({ editing })} />
           </aside>
         </div>
       </main>

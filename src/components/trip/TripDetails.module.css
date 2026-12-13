@@ -213,6 +213,21 @@
 
 .lineList { list-style: none; margin: 16px 0 0; padding: 0; }
 .line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+/* Icon + name: tap to edit the item. The status chip beside it stays its own button. */
+.lineBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -10px 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.lineBody:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 .lineIcon {
   flex: none;
   width: 32px;
