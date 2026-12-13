@@ -10,6 +10,7 @@ import styles from "./Itinerary.module.css";
 interface Props {
   trip: Trip;
   days: string[];
+  onEdit: (plan: Plan) => void;
 }
 
 // Keep in sync with --hour and .capsule height in Itinerary.module.css
@@ -19,7 +20,7 @@ const GAP = 6;
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
 /** "Day 1 · October 1st" headings floating over a soft track per day, with plans as capsules at their start time. */
-export default function DayCalendar({ trip, days }: Props) {
+export default function DayCalendar({ trip, days, onEdit }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const today = toIso(new Date());
 
@@ -53,7 +54,7 @@ export default function DayCalendar({ trip, days }: Props) {
                 <ul className={styles.allDay}>
                   {allDay.map((p) => (
                     <li key={p.id}>
-                      <Capsule kind={p.kind} title={p.title} onRemove={() => remove(p)} />
+                      <Capsule kind={p.kind} title={p.title} onEdit={() => onEdit(p)} onRemove={() => remove(p)} />
                     </li>
                   ))}
                 </ul>
@@ -77,6 +78,7 @@ export default function DayCalendar({ trip, days }: Props) {
                 kind={plan.kind}
                 title={plan.title}
                 detail={timeLabel(plan)}
+                onEdit={() => onEdit(plan)}
                 onRemove={() => remove(plan)}
                 style={{ top }}
               />

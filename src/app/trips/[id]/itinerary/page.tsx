@@ -5,10 +5,11 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
 import { CalendarIcon, ChevronLeft, PlusIcon } from "@/components/icons";
-import AddPlanDialog from "@/components/itinerary/AddPlanDialog";
+import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
 import DayCalendar from "@/components/itinerary/DayCalendar";
 import PlayItByEar from "@/components/itinerary/PlayItByEar";
 import styles from "@/components/itinerary/Itinerary.module.css";
+import DatesDialog from "@/components/trip/DatesDialog";
 import details from "@/components/trip/TripDetails.module.css";
 import TripNotFound from "@/components/trip/TripNotFound";
 import { longRange, tripDays } from "@/lib/dates";
@@ -18,7 +19,9 @@ export default function ItineraryPage() {
   const { id } = useParams<{ id: string }>();
   const trip = useTrip(id);
   const hydrated = useHydrated();
-  const [adding, setAdding] = useState(false);
+  // null = closed; { editing: null } = adding a new item
+  const [planDialog, setPlanDialog] = useState<{ editing: Editing | null } | null>(null);
+  const [editingDates, setEditingDates] = useState(false);
   const [toast, setToast] = useState(false);
 
   const start = trip?.start;
@@ -50,34 +53,42 @@ export default function ItineraryPage() {
               {days.length
                 ? `${longRange(days[0], days[days.length - 1])} · ${days.length} day${days.length === 1 ? "" : "s"}`
                 : "Dates not set"}
+              <button className={`${details.textBtn} ${styles.subBtn}`} onClick={() => setEditingDates(true)}>
+                {days.length ? "Change dates" : "Add dates"}
+              </button>
             </p>
           </div>
-          <button className={styles.addBtn} onClick={() => setAdding(true)}>
+          <button className={styles.addBtn} onClick={() => setPlanDialog({ editing: null })}>
             <PlusIcon />
             Add activity
           </button>
         </div>
 
         {days.length ? (
-          <DayCalendar trip={trip} days={days} />
+          <DayCalendar trip={trip} days={days} onEdit={(plan) => setPlanDialog({ editing: { from: "plan", plan } })} />
         ) : (
           <div className={styles.empty}>
             <CalendarIcon />
             <h2>Your days will show up here</h2>
             <p>This trip doesn&apos;t have dates yet. Anything you add for now goes under Play it by Ear, below.</p>
+            <button className={details.outlineBtn} onClick={() => setEditingDates(true)}>
+              Add dates
+            </button>
           </div>
         )}
 
-        <PlayItByEar trip={trip} />
+        <PlayItByEar trip={trip} onEdit={(todo) => setPlanDialog({ editing: { from: "todo", todo } })} />
       </main>
 
       <AddPlanDialog
         trip={trip}
         days={days}
-        open={adding}
-        onClose={() => setAdding(false)}
+        open={planDialog !== null}
+        editing={planDialog?.editing ?? null}
+        onClose={() => setPlanDialog(null)}
         onSaved={(unscheduled) => setToast(unscheduled)}
       />
+      <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
 
       <div className={`${styles.toast} ${toast ? styles.toastIn : ""}`} role="status" aria-hidden={!toast}>
         Added to Play it by Ear
