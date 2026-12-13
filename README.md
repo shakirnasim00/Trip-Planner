@@ -28,7 +28,7 @@ Then open http://localhost:3000.
 | --- | --- |
 | `/` | Your trips — trip cards and the Plan a New Trip button |
 | `/trips/new` | New-trip flow: destination → dates → group size → photo |
-| `/trips/[id]` | Trip details — title, photo, dates, who's going, budget, things to do |
+| `/trips/[id]` | Trip details — title, photo, dates (editable), who's going, budget, things to do |
 | `/trips/[id]/itinerary` | Itinerary — day-by-day calendar, Add activity (flight / accommodation / activity / road), Play it by Ear |
 
 ## Project structure
@@ -47,7 +47,7 @@ src/
     TripCover.tsx           Trip photo, or generated landscape art
     icons.tsx               All SVG icons
     planner/                New-trip flow steps (calendar, party picker, photo drop)
-    trip/                   Trip details sections (budget, things to do, who's going, invite dialog)
+    trip/                   Trip details sections (budget, things to do, who's going, invite + dates dialogs)
     itinerary/              Day calendar, Add activity dialog, Play it by Ear
   lib/
     tripStore.ts            <- all trip data reads/writes go through here
@@ -79,7 +79,8 @@ Every read and write goes through `src/lib/tripStore.ts` (`useTrips`, `useTrip`,
 ## Next up
 
 - [x] Itinerary page
-- [ ] Edit / drag plans on the itinerary
+- [x] Edit plans and change trip dates
+- [ ] Drag plans on the itinerary
 - [ ] Login / auth
 - [ ] Database + API (replace `tripStore.ts`)
 - [ ] Photo uploads to file storage (S3 / Cloudinary) instead of inline data

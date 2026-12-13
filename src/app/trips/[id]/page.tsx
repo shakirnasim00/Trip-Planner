@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import Header from "@/components/Header";
 import { ChevronLeft, ItineraryIcon } from "@/components/icons";
 import TripCover from "@/components/TripCover";
 import BudgetCard from "@/components/trip/BudgetCard";
+import DatesDialog from "@/components/trip/DatesDialog";
 import ThingsToDo from "@/components/trip/ThingsToDo";
 import TripNotFound from "@/components/trip/TripNotFound";
 import styles from "@/components/trip/TripDetails.module.css";
@@ -18,6 +20,7 @@ export default function TripDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const trip = useTrip(id);
   const hydrated = useHydrated();
+  const [editingDates, setEditingDates] = useState(false);
 
   if (!hydrated) return <Header />;
   if (!trip) return <TripNotFound />;
@@ -51,7 +54,12 @@ export default function TripDetailsPage() {
 
         <div className={styles.layout}>
           <div className={styles.main}>
-            <h2 className={styles.dates}>{hasDates ? longRange(trip.start!, trip.end!) : "Dates not set"}</h2>
+            <div className={styles.datesRow}>
+              <h2 className={styles.dates}>{hasDates ? longRange(trip.start!, trip.end!) : "Dates not set"}</h2>
+              <button className={styles.textBtn} onClick={() => setEditingDates(true)}>
+                {hasDates ? "Change" : "Add dates"}
+              </button>
+            </div>
             <p className={styles.meta}>{meta}</p>
             <WhosGoing trip={trip} />
           </div>
@@ -62,6 +70,8 @@ export default function TripDetailsPage() {
           </aside>
         </div>
       </main>
+
+      <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
     </>
   );
 }

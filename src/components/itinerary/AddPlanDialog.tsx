@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { fmt, parseIso, toIso, toMinutes } from "@/lib/dates";
 import { newId } from "@/lib/ids";
 import { updateTrip } from "@/lib/tripStore";
-import { PLAN_LABEL, type PlanKind, type Trip } from "@/lib/types";
+import { type Plan, PLAN_LABEL, type PlanKind, type Todo, type Trip } from "@/lib/types";
 import { ChevronLeft, CloseIcon, PlanIcon } from "../icons";
 import modal from "../trip/TripDetails.module.css";
 import styles from "./Itinerary.module.css";
@@ -14,10 +14,15 @@ interface Props {
   /** Trip dates in order; empty when the trip has no dates yet */
   days: string[];
   open: boolean;
+  /** The item being edited, or null to add a new one */
+  editing: Editing | null;
   onClose: () => void;
-  /** Called after saving; `unscheduled` means it went to Play it by Ear instead of the calendar */
+  /** Called after saving; `unscheduled` means it was newly put under Play it by Ear */
   onSaved: (unscheduled: boolean) => void;
 }
+
+/** A calendar plan, or a "Not sure when" item (stored as a todo with a kind) */
+export type Editing = { from: "plan"; plan: Plan } | { from: "todo"; todo: Todo };
 
 type When = "day" | "time" | "unsure";
 
@@ -29,7 +34,7 @@ const PLACEHOLDER: Record<PlanKind, string> = {
   road: "e.g. Drive to Normandy",
 };
 
-export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Props) {
+export default function AddPlanDialog({ trip, days, open, editing, onClose, onSaved }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [kind, setKind] = useState<PlanKind | null>(null);
   const [back, setBack] = useState(false);
@@ -49,14 +54,33 @@ export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Pr
     if (!dialog) return;
     if (open && !dialog.open) {
       const today = toIso(new Date());
-      setDay(days.includes(today) ? today : (days[0] ?? ""));
-      setWhen(hasDays ? "day" : "unsure");
+      const fallbackDay = days.includes(today) ? today : (days[0] ?? "");
+      if (editing?.from === "plan") {
+        const p = editing.plan;
+        setKind(p.kind);
+        setTitle(p.title);
+        setCost(p.cost == null ? "" : String(p.cost));
+        setDay(days.includes(p.day) ? p.day : fallbackDay);
+        setWhen(!hasDays ? "unsure" : p.start ? "time" : "day");
+        setStart(p.start ?? "");
+        setEnd(p.end ?? "");
+      } else if (editing?.from === "todo") {
+        const t = editing.todo;
+        setKind(t.kind ?? "activity");
+        setTitle(t.text);
+        setCost(t.cost == null ? "" : String(t.cost));
+        setDay(fallbackDay);
+        setWhen("unsure");
+      } else {
+        setDay(fallbackDay);
+        setWhen(hasDays ? "day" : "unsure");
+      }
       dialog.showModal();
       document.body.style.overflow = "hidden";
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open, days, hasDays]);
+  }, [open, days, hasDays, editing]);
 
   useEffect(() => () => void (document.body.style.overflow = ""), []);
 
@@ -90,30 +114,49 @@ export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Pr
     const price = parseCost(cost);
     if (price === undefined) return setError("Enter a cost between $0 and $1,000,000, or leave it blank.");
 
+    const id = editing ? (editing.from === "plan" ? editing.plan.id : editing.todo.id) : newId();
+    const wasTodo = editing?.from === "todo";
+    const wasPlan = editing?.from === "plan";
+
+    // An edit can move an item between the calendar (plans) and Play it by Ear (todos),
+    // so drop it from the list it leaves and keep its place in the list it stays in.
     if (when === "unsure") {
-      updateTrip(trip.id, { todos: [...trip.todos, { id: newId(), text: name, done: false, kind, cost: price }] });
+      const item: Todo = { id, text: name, done: wasTodo ? editing.todo.done : false, kind, cost: price };
+      updateTrip(trip.id, {
+        plans: trip.plans.filter((p) => p.id !== id),
+        todos: wasTodo ? trip.todos.map((t) => (t.id === id ? item : t)) : [...trip.todos, item],
+      });
     } else {
       if (when === "time" && !start) return setError("Pick a start time.");
       if (when === "time" && end && toMinutes(end) <= toMinutes(start)) {
         return setError("The end time needs to be after the start time.");
       }
       const timed = when === "time";
+      const plan: Plan = {
+        id,
+        kind,
+        title: name,
+        day,
+        start: timed ? start : null,
+        end: timed && end ? end : null,
+        cost: price,
+      };
       updateTrip(trip.id, {
-        plans: [
-          ...trip.plans,
-          {
-            id: newId(),
-            kind,
-            title: name,
-            day,
-            start: timed ? start : null,
-            end: timed && end ? end : null,
-            cost: price,
-          },
-        ],
+        plans: wasPlan ? trip.plans.map((p) => (p.id === id ? plan : p)) : [...trip.plans, plan],
+        todos: trip.todos.filter((t) => t.id !== id),
       });
     }
-    onSaved(when === "unsure");
+    onSaved(when === "unsure" && !wasTodo);
+    ref.current?.close();
+  }
+
+  function remove() {
+    if (!editing) return;
+    const id = editing.from === "plan" ? editing.plan.id : editing.todo.id;
+    updateTrip(trip.id, {
+      plans: trip.plans.filter((p) => p.id !== id),
+      todos: trip.todos.filter((t) => t.id !== id),
+    });
     ref.current?.close();
   }
 
@@ -135,12 +178,20 @@ export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Pr
             <CloseIcon />
           </button>
         )}
-        <h2 id="add-plan-title">{kind ? `Add ${PLAN_LABEL[kind].toLowerCase()}` : "Add to your trip"}</h2>
+        <h2 id="add-plan-title">
+          {kind
+            ? `${editing ? "Edit" : "Add"} ${PLAN_LABEL[kind].toLowerCase()}`
+            : editing
+              ? "Change type"
+              : "Add to your trip"}
+        </h2>
       </div>
 
       {!kind ? (
         <div key="what" className={`${modal.modalBody} ${styles.step} ${back ? styles.fromLeft : ""}`}>
-          <h3 className={styles.question}>What do you want to add to your trip plan?</h3>
+          <h3 className={styles.question}>
+            {editing ? "What kind of plan is this?" : "What do you want to add to your trip plan?"}
+          </h3>
           <div className={styles.kinds}>
             {KINDS.map((k) => (
               <button key={k} className={`${styles.kindCard} ${styles[k]}`} onClick={() => choose(k)}>
@@ -164,7 +215,7 @@ export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Pr
                 className={styles.input}
                 value={title}
                 maxLength={80}
-                autoFocus
+                autoFocus={!editing}
                 autoComplete="off"
                 placeholder={PLACEHOLDER[kind]}
                 onChange={(e) => {
@@ -273,9 +324,16 @@ export default function AddPlanDialog({ trip, days, open, onClose, onSaved }: Pr
           <p className={modal.fieldError} role="alert">
             {error}
           </p>
-          <button className={`${modal.saveBtn} ${styles.saveWide}`} onClick={save}>
-            {when === "unsure" ? "Add to Play it by Ear" : "Add to itinerary"}
-          </button>
+          <div className={styles.actions}>
+            {editing && (
+              <button className={modal.textBtn} onClick={remove}>
+                Remove
+              </button>
+            )}
+            <button className={`${modal.saveBtn} ${styles.saveWide}`} onClick={save}>
+              {editing ? "Save changes" : when === "unsure" ? "Add to Play it by Ear" : "Add to itinerary"}
+            </button>
+          </div>
         </div>
       )}
     </dialog>

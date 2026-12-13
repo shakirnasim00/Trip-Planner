@@ -108,6 +108,7 @@
   color: #fff;
   white-space: nowrap;
 }
+.saveBtn:disabled { opacity: 0.35; cursor: default; }
 .addRow { display: flex; gap: 8px; margin-top: 16px; }
 .addRow input {
   flex: 1;
@@ -294,6 +295,19 @@
 .inviteRow .avatar { width: 36px; height: 36px; box-shadow: none; }
 .inviteEmail { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .inviteStatus { color: var(--muted); font-size: 14px; }
+
+/* Change-dates modal */
+.datesModal { width: min(820px, calc(100% - 32px)); }
+.datesWarn {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 14px;
+}
+.datesRow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 4px; }
+.datesRow .dates { margin: 0; }
+.datesRow .textBtn { padding: 0; font-size: 15px; }
 
 /* Placeholder pages */
 .notFound { padding: 64px 0; }
