@@ -10,6 +10,8 @@ export interface Todo {
   cost?: number | null;
   /** Itinerary items only: whether it's been paid for / reserved */
   booked?: boolean;
+  /** Itinerary items only: booking or info link (http/https) */
+  link?: string | null;
 }
 
 export type PlanKind = "flight" | "stay" | "activity" | "road";
@@ -29,6 +31,8 @@ export interface Plan {
   cost: number | null;
   /** Whether it's been paid for / reserved; shown in the budget card */
   booked: boolean;
+  /** Booking or info link (http/https), or null */
+  link: string | null;
 }
 
 export interface Invite {

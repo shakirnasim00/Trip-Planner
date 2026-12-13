@@ -5,7 +5,7 @@ import { fmt, parseIso, toIso, toMinutes } from "@/lib/dates";
 import { newId } from "@/lib/ids";
 import { updateTrip } from "@/lib/tripStore";
 import { type Plan, PLAN_LABEL, type PlanKind, type Todo, type Trip } from "@/lib/types";
-import { ChevronLeft, CloseIcon, PlanIcon } from "../icons";
+import { CheckIcon, ChevronLeft, CloseIcon, ExternalLinkIcon, PlanIcon } from "../icons";
 import modal from "../trip/TripDetails.module.css";
 import styles from "./Itinerary.module.css";
 
@@ -40,6 +40,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
   const [back, setBack] = useState(false);
   const [title, setTitle] = useState("");
   const [cost, setCost] = useState("");
+  const [booked, setBooked] = useState(false);
+  const [link, setLink] = useState("");
   const [when, setWhen] = useState<When>("day");
   const [day, setDay] = useState("");
   const [start, setStart] = useState("");
@@ -60,6 +62,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         setKind(p.kind);
         setTitle(p.title);
         setCost(p.cost == null ? "" : String(p.cost));
+        setBooked(p.booked);
+        setLink(p.link ?? "");
         setDay(days.includes(p.day) ? p.day : fallbackDay);
         setWhen(!hasDays ? "unsure" : p.start ? "time" : "day");
         setStart(p.start ?? "");
@@ -69,6 +73,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         setKind(t.kind ?? "activity");
         setTitle(t.text);
         setCost(t.cost == null ? "" : String(t.cost));
+        setBooked(!!t.booked);
+        setLink(t.link ?? "");
         setDay(fallbackDay);
         setWhen("unsure");
       } else {
@@ -90,6 +96,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     setBack(false);
     setTitle("");
     setCost("");
+    setBooked(false);
+    setLink("");
     setStart("");
     setEnd("");
     setError("");
@@ -113,16 +121,17 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     if (!name) return setError(`Give your ${PLAN_LABEL[kind].toLowerCase()} a name.`);
     const price = parseCost(cost);
     if (price === undefined) return setError("Enter a cost between $0 and $1,000,000, or leave it blank.");
+    const url = parseLink(link);
+    if (url === undefined) return setError("Enter a web address, like booking.com/your-reservation, or leave it blank.");
 
     const id = editing ? (editing.from === "plan" ? editing.plan.id : editing.todo.id) : newId();
     const wasTodo = editing?.from === "todo";
     const wasPlan = editing?.from === "plan";
-    const booked = editing ? (editing.from === "plan" ? editing.plan.booked : !!editing.todo.booked) : false;
 
     // An edit can move an item between the calendar (plans) and Play it by Ear (todos),
     // so drop it from the list it leaves and keep its place in the list it stays in.
     if (when === "unsure") {
-      const item: Todo = { id, text: name, done: wasTodo ? editing.todo.done : false, kind, cost: price, booked };
+      const item: Todo = { id, text: name, done: wasTodo ? editing.todo.done : false, kind, cost: price, booked, link: url };
       updateTrip(trip.id, {
         plans: trip.plans.filter((p) => p.id !== id),
         todos: wasTodo ? trip.todos.map((t) => (t.id === id ? item : t)) : [...trip.todos, item],
@@ -142,6 +151,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         end: timed && end ? end : null,
         cost: price,
         booked,
+        link: url,
       };
       updateTrip(trip.id, {
         plans: wasPlan ? trip.plans.map((p) => (p.id === id ? plan : p)) : [...trip.plans, plan],
@@ -250,6 +260,50 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
             </div>
           </div>
 
+          <div className={styles.detailRow}>
+            <div>
+              <label className={modal.fieldLabel} htmlFor="plan-link">
+                Link <em className={styles.optional}>(optional)</em>
+              </label>
+              <div className={styles.linkBox}>
+                <input
+                  id="plan-link"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  placeholder="Booking or info page"
+                  value={link}
+                  onChange={(e) => {
+                    setLink(e.target.value);
+                    setError("");
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && save()}
+                />
+                {parseLink(link) && (
+                  <a href={parseLink(link)!} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
+                    Open
+                    <ExternalLinkIcon />
+                  </a>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className={modal.fieldLabel} id="plan-booked-label">
+                Status
+              </span>
+              <button
+                role="switch"
+                aria-checked={booked}
+                aria-labelledby="plan-booked-label"
+                className={`${styles.bookedToggle} ${booked ? styles.isBooked : ""}`}
+                onClick={() => setBooked(!booked)}
+              >
+                <span className={styles.knob}>{booked && <CheckIcon />}</span>
+                {booked ? "Booked" : "Not booked yet"}
+              </button>
+            </div>
+          </div>
+
           <h3 className={styles.question}>When?</h3>
           <div className={styles.segments} role="radiogroup" aria-label="When">
             {(
@@ -350,4 +404,18 @@ function parseCost(input: string): number | null | undefined {
   const amount = Number(raw);
   if (!Number.isFinite(amount) || amount > 1_000_000) return undefined;
   return Math.round(amount * 100) / 100;
+}
+
+/** "booking.com/abc" → "https://booking.com/abc"; blank → null; anything that isn't a web address → undefined */
+function parseLink(input: string): string | null | undefined {
+  const raw = input.trim();
+  if (raw === "") return null;
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+    if (!url.hostname.includes(".")) return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
 }

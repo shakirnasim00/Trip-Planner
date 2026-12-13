@@ -61,6 +61,7 @@ export default function DatesDialog({ trip, open, onClose }: Props) {
       kind: p.kind,
       cost: p.cost,
       booked: p.booked,
+      link: p.link,
     }));
     updateTrip(trip.id, {
       start: nextStart,
