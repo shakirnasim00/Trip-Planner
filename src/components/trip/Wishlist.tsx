@@ -28,11 +28,12 @@ export default function Wishlist({ trip, onEdit }: Props) {
   }
 
   return (
-    <section className={styles.sideCard} aria-labelledby="wishlist-heading">
+    <section className={`${styles.sideCard} ${styles.listCard}`} aria-labelledby="wishlist-heading">
       <h3 id="wishlist-heading">Wishlist</h3>
+      <p className={styles.cardSub}>Ideas that aren&apos;t on the calendar yet.</p>
       {items.length === 0 ? (
         <p className={styles.wishEmpty}>
-          Places, food and activities you&apos;d love to fit in. Tap one later to put it on the calendar.
+          Places, food and activities you&apos;d love to fit in. Tap one later to schedule it.
         </p>
       ) : (
         <ul className={styles.wishList}>

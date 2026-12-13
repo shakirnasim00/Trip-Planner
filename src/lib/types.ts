@@ -39,6 +39,13 @@ export interface Plan {
   link: string | null;
 }
 
+/** A "Before You Go" to-do, like packing or booking travel insurance */
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface Invite {
   id: string;
   email: string;
@@ -57,6 +64,7 @@ export interface Trip {
   budget: number | null;
   todos: Todo[];
   plans: Plan[];
+  checklist: ChecklistItem[];
   invites: Invite[];
   createdAt: string;
 }

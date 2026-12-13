@@ -74,6 +74,7 @@ export default function NewTripPage() {
       budget: null,
       todos: [],
       plans: [],
+      checklist: [],
       invites: [],
       createdAt: new Date().toISOString(),
     });

@@ -33,6 +33,7 @@ function normalize(raw: Partial<Trip>): Trip {
       link: t.link ?? null,
     })),
     plans: (raw.plans ?? []).map((p) => ({ ...p, cost: p.cost ?? null, booked: p.booked ?? false, link: p.link ?? null })),
+    checklist: raw.checklist ?? [],
     invites: raw.invites ?? [],
     createdAt: raw.createdAt ?? new Date().toISOString(),
   };

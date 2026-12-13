@@ -8,6 +8,7 @@ import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
 import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
 import itinerary from "@/components/itinerary/Itinerary.module.css";
 import TripCover from "@/components/TripCover";
+import BeforeYouGo from "@/components/trip/BeforeYouGo";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
 import TripNotFound from "@/components/trip/TripNotFound";
@@ -84,11 +85,14 @@ export default function TripDetailsPage() {
             </div>
             <p className={styles.meta}>{meta}</p>
             <WhosGoing trip={trip} />
+            <div className={`${styles.section} ${styles.lists}`}>
+              <Wishlist trip={trip} onEdit={(todo) => setPlanDialog({ editing: { from: "todo", todo } })} />
+              <BeforeYouGo trip={trip} />
+            </div>
           </div>
 
           <aside className={styles.side}>
             <BudgetCard trip={trip} />
-            <Wishlist trip={trip} onEdit={(todo) => setPlanDialog({ editing: { from: "todo", todo } })} />
           </aside>
         </div>
       </main>
