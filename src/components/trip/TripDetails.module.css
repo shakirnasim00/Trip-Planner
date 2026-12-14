@@ -32,6 +32,29 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Title and budget amount: tap to edit, with a faint pencil that wakes up on hover */
+.titleBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.titleBtn, .budgetAmount { display: inline-flex; align-items: baseline; gap: 8px; }
+.pencil {
+  width: 0.62em;
+  height: 0.62em;
+  flex: none;
+  align-self: center;
+  color: var(--muted);
+  opacity: 0.45;
+  transition: opacity 150ms;
+}
+.titleBtn:hover .pencil, .titleBtn:focus-visible .pencil,
+.budgetAmount:hover .pencil, .budgetAmount:focus-visible .pencil { opacity: 1; }
 .outlineBtn {
   display: inline-flex;
   align-items: center;
@@ -162,9 +185,8 @@
   text-align: left;
   font-size: 22px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
+.budgetAmount span { text-decoration: underline; text-underline-offset: 3px; }
 .budgetSub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 .money {
   display: flex;

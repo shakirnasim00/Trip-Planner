@@ -52,6 +52,9 @@
   box-shadow: var(--float);
   animation: suggestIn 160ms ease-out;
 }
+.searchCompact { height: 56px; padding-right: 20px; }
+.searchCompact input { font-size: 16px; }
+.suggestionsInline { position: static; margin-top: 8px; box-shadow: none; }
 .suggestion {
   display: flex;
   align-items: center;

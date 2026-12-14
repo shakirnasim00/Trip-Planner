@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
-import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
+import { ChevronLeft, ItineraryIcon, PencilIcon, PlusIcon } from "@/components/icons";
 import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
 import itinerary from "@/components/itinerary/Itinerary.module.css";
 import TripCover from "@/components/TripCover";
 import BeforeYouGo from "@/components/trip/BeforeYouGo";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
+import DestinationDialog from "@/components/trip/DestinationDialog";
 import TripNotFound from "@/components/trip/TripNotFound";
 import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
@@ -24,6 +25,7 @@ export default function TripDetailsPage() {
   const trip = useTrip(id);
   const hydrated = useHydrated();
   const [editingDates, setEditingDates] = useState(false);
+  const [editingDestination, setEditingDestination] = useState(false);
   // null = closed; { editing: null } = adding a new item
   const [planDialog, setPlanDialog] = useState<{ editing: Editing | null } | null>(null);
   // After saving: where the new item went, for the confirmation toast
@@ -58,7 +60,16 @@ export default function TripDetailsPage() {
         </Link>
 
         <div className={styles.top}>
-          <h1 className={styles.title}>Trip to {trip.destination}</h1>
+          <h1 className={styles.title}>
+            <button
+              className={styles.titleBtn}
+              onClick={() => setEditingDestination(true)}
+              aria-label={`Trip to ${trip.destination}. Change destination`}
+            >
+              Trip to {trip.destination}
+              <PencilIcon className={styles.pencil} />
+            </button>
+          </h1>
           <div className={styles.topActions}>
             <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
               <ItineraryIcon />
@@ -97,6 +108,7 @@ export default function TripDetailsPage() {
         </div>
       </main>
 
+      <DestinationDialog trip={trip} open={editingDestination} onClose={() => setEditingDestination(false)} />
       <DatesDialog trip={trip} open={editingDates} onClose={() => setEditingDates(false)} />
       <AddPlanDialog
         trip={trip}

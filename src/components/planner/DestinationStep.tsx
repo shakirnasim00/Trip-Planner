@@ -11,21 +11,26 @@ interface Props {
   /** place is set when a suggestion was picked, and null for anything typed */
   onChange: (value: string, place: TripPlace | null) => void;
   onSubmit: () => void;
+  /** Hide the round arrow button (the dialog that edits a trip has its own Save) */
+  hideGo?: boolean;
+  /** Push content down instead of floating over it (inside a dialog that would clip it) */
+  inlineList?: boolean;
 }
 
 /**
  * Destination search with place suggestions. Suggestions are optional: whatever the person types
  * can always be used as-is, so a missing or unreachable place search never blocks them.
  */
-export default function DestinationStep({ value, onChange, onSubmit }: Props) {
+export default function DestinationStep({ value, onChange, onSubmit, hideGo, inlineList }: Props) {
   const listId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   const [places, setPlaces] = useState<PlaceSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  // The text we last searched for; set to the picked label so picking doesn't search again
-  const [query, setQuery] = useState(value);
+  // The text we last searched for. Starts empty so a prefilled value doesn't pop the list open,
+  // and isn't updated on a pick so picking doesn't search again
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const q = query.trim();
@@ -94,7 +99,7 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
 
   return (
     <div className={styles.destination} ref={boxRef}>
-      <div className={styles.search}>
+      <div className={`${styles.search} ${hideGo ? styles.searchCompact : ""}`}>
         <SearchIcon className={styles.searchIcon} />
         <input
           autoFocus
@@ -119,14 +124,16 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
         />
-        <button className={styles.searchGo} aria-label="Continue" disabled={!value.trim()} onClick={onSubmit}>
-          <ArrowRight />
-        </button>
+        {!hideGo && (
+          <button className={styles.searchGo} aria-label="Continue" disabled={!value.trim()} onClick={onSubmit}>
+            <ArrowRight />
+          </button>
+        )}
       </div>
 
       {showList && (
         <ul
-          className={styles.suggestions}
+          className={`${styles.suggestions} ${inlineList ? styles.suggestionsInline : ""}`}
           id={listId}
           role="listbox"
           aria-label="Suggested destinations"

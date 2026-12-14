@@ -53,6 +53,13 @@ export const ExternalLinkIcon = (p: P) => (
   </svg>
 );
 
+export const PencilIcon = (p: P) => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M21.5 5.5l5 5L11 26l-6.5 1.5L6 21z" />
+    <path d="M18.5 8.5l5 5" />
+  </svg>
+);
+
 export const SearchIcon = (p: P) => (
   <svg {...base} fill="none" stroke="currentColor" strokeWidth={3} {...p}>
     <circle cx="13" cy="13" r="9" />
