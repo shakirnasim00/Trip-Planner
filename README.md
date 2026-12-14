@@ -10,10 +10,13 @@ Requires Node 20.9+ (Node 22 recommended — see `.nvmrc`).
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in your Supabase URL and publishable key
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. You'll be asked to sign in first.
+
+The database schema lives in `supabase/migrations/`; run it in the Supabase SQL Editor for a new project.
 
 | Script | What it does |
 | --- | --- |
@@ -82,6 +85,8 @@ Every read and write goes through `src/lib/tripStore.ts` (`useTrips`, `useTrip`,
 - [x] Edit plans and change trip dates
 - [x] Destination suggestions while typing (Photon / OpenStreetMap; free text still allowed)
 - [ ] Drag plans on the itinerary
-- [ ] 📌 On hold until features are done: Supabase backend — login / auth, database (replace `tripStore.ts`), custom domain
+- [x] Sign in with Google or email and password (Supabase Auth)
+- [ ] Save trips in Supabase instead of the browser (replace `tripStore.ts`), invites and share links
+- [ ] Custom domain
 - [ ] Photo uploads to Supabase Storage instead of inline data
 - [ ] Real email invites and profile pictures in Who's going
