@@ -14,6 +14,7 @@ import details from "@/components/trip/TripDetails.module.css";
 import TripNotFound from "@/components/trip/TripNotFound";
 import { longRange, tripDays } from "@/lib/dates";
 import { useHydrated, useTrip } from "@/lib/tripStore";
+import { tripTitle } from "@/lib/types";
 
 export default function ItineraryPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +44,7 @@ export default function ItineraryPage() {
       <main className={`${details.details} ${styles.page}`}>
         <Link href={`/trips/${trip.id}`} className={details.crumb}>
           <ChevronLeft />
-          Trip to {trip.destination}
+          {tripTitle(trip)}
         </Link>
 
         <div className={styles.top}>

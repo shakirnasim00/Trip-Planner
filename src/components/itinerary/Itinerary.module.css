@@ -405,6 +405,9 @@ main.page { max-width: 1280px; }
 }
 .removeBtn:hover { background: #b42318; }
 .removeBtn:focus-visible { outline: 2px solid #d92d20; outline-offset: 2px; }
+/* Softer, see-through red for deleting a whole trip */
+.removeSoft { background: rgba(217, 45, 32, 0.14); color: #b42318; }
+.removeSoft:hover { background: rgba(217, 45, 32, 0.22); }
 .cancelBtn {
   border: 1px solid var(--line);
   border-radius: 999px;

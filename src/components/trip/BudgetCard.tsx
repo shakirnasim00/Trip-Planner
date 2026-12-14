@@ -6,6 +6,7 @@ import { formatCad } from "@/lib/money";
 import { updateTrip } from "@/lib/tripStore";
 import type { Trip } from "@/lib/types";
 import type { Editing } from "../itinerary/AddPlanDialog";
+import { PencilIcon } from "../icons";
 import BudgetBreakdown from "./BudgetBreakdown";
 import styles from "./TripDetails.module.css";
 
@@ -85,7 +86,8 @@ export default function BudgetCard({ trip, onEdit }: { trip: Trip; onEdit: (item
             onClick={open}
             aria-label={trip.budget ? `Budget ${formatCad(trip.budget)} CAD. Edit budget` : undefined}
           >
-            {trip.budget ? `${formatCad(trip.budget)} CAD total` : "Add a budget"}
+            <span>{trip.budget ? `${formatCad(trip.budget)} CAD total` : "Add a budget"}</span>
+            <PencilIcon className={styles.pencil} />
           </button>
           <p className={styles.budgetSub}>
             {!trip.budget

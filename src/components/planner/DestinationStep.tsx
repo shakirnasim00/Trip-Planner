@@ -24,8 +24,9 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  // The text we last searched for; set to the picked label so picking doesn't search again
-  const [query, setQuery] = useState(value);
+  // The text we last searched for. Starts empty so a prefilled value doesn't pop the list open,
+  // and isn't updated on a pick so picking doesn't search again
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const q = query.trim();

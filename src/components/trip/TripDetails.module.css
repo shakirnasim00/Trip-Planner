@@ -32,6 +32,49 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Title and budget amount: tap to edit, with a faint pencil that wakes up on hover */
+.titleBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.titleBtn, .budgetAmount { display: inline-flex; align-items: baseline; gap: 8px; }
+.pencil {
+  width: 0.62em;
+  height: 0.62em;
+  flex: none;
+  align-self: center;
+  color: var(--muted);
+  opacity: 0.45;
+  transition: opacity 150ms;
+}
+.titleBtn:hover .pencil, .titleBtn:focus-visible .pencil,
+.budgetAmount:hover .pencil, .budgetAmount:focus-visible .pencil { opacity: 1; }
+.titleEdit { flex: 1 1 440px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.titleInput {
+  flex: 1 1 280px;
+  min-width: 0;
+  font: inherit;
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--bg);
+  outline: 0;
+}
+/* Line the typed text up with the heading it replaces */
+@media (min-width: 700px) { .titleInput { margin-left: -15px; } }
+.titleInput::placeholder { color: var(--muted); font-weight: 500; }
+.titleActions { display: flex; align-items: center; gap: 20px; }
+.titleActions .textBtn { padding: 0; font-size: 15px; }
 .outlineBtn {
   display: inline-flex;
   align-items: center;
@@ -162,9 +205,8 @@
   text-align: left;
   font-size: 22px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
+.budgetAmount span { text-decoration: underline; text-underline-offset: 3px; }
 .budgetSub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 .money {
   display: flex;

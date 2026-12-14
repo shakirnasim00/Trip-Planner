@@ -77,6 +77,8 @@ export interface Trip {
   destination: string;
   /** Set when the destination was picked from the place suggestions; null for free text */
   place: TripPlace | null;
+  /** Custom title, e.g. "Switzerland Extravaganza"; null shows the default "Trip to {destination}" */
+  name: string | null;
   /** ISO date (yyyy-mm-dd), or null when the user picked "I'm not sure yet" */
   start: string | null;
   end: string | null;
@@ -104,3 +106,8 @@ export const PLAN_LABEL: Record<PlanKind, string> = {
   activity: "Activity",
   road: "Road",
 };
+
+/** The trip's heading: its custom name, or "Trip to {destination}" */
+export function tripTitle(trip: Pick<Trip, "name" | "destination">): string {
+  return trip.name || `Trip to ${trip.destination}`;
+}

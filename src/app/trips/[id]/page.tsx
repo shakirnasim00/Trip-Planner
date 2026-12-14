@@ -12,6 +12,7 @@ import BeforeYouGo from "@/components/trip/BeforeYouGo";
 import BudgetCard from "@/components/trip/BudgetCard";
 import DatesDialog from "@/components/trip/DatesDialog";
 import TripNotFound from "@/components/trip/TripNotFound";
+import TripTitle from "@/components/trip/TripTitle";
 import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
@@ -58,7 +59,7 @@ export default function TripDetailsPage() {
         </Link>
 
         <div className={styles.top}>
-          <h1 className={styles.title}>Trip to {trip.destination}</h1>
+          <TripTitle trip={trip} />
           <div className={styles.topActions}>
             <Link href={`/trips/${trip.id}/itinerary`} className={styles.outlineBtn}>
               <ItineraryIcon />

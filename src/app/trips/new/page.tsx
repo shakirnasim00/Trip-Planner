@@ -71,6 +71,7 @@ export default function NewTripPage() {
       id,
       destination,
       place: draft.place?.label === destination ? draft.place : null,
+      name: null,
       start: draft.notSure ? null : draft.start,
       end: draft.notSure ? null : draft.end,
       party: draft.party!,
