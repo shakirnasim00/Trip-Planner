@@ -35,6 +35,7 @@ export default function NewTripPage() {
   const [step, setStep] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState<Draft>({
     destination: "",
     place: null,
@@ -62,12 +63,14 @@ export default function NewTripPage() {
     }, 260);
   }
 
-  function next() {
-    if (!valid || leaving) return;
+  async function next() {
+    if (!valid || leaving || saving) return;
     if (step < LAST) return goTo(step + 1);
     const id = newId();
     const destination = draft.destination.trim().replace(/\s+/g, " ");
-    const saved = addTrip({
+    setSaving(true);
+    setSaveError("");
+    const saved = await addTrip({
       id,
       destination,
       place: draft.place?.label === destination ? draft.place : null,
@@ -84,7 +87,8 @@ export default function NewTripPage() {
       createdAt: new Date().toISOString(),
     });
     if (!saved) {
-      setSaveError("This browser is out of storage space for photos. Remove the photo, or remove an older trip, then try again.");
+      setSaving(false);
+      setSaveError("Couldn't create the trip. Check your connection and try again.");
       return;
     }
     // Straight into the new trip so they can start planning. replace() keeps the finished
@@ -138,8 +142,8 @@ export default function NewTripPage() {
             <button className={styles.back} disabled={step === 0} onClick={() => goTo(step - 1)}>
               Back
             </button>
-            <button className={`${styles.next} ${step === LAST ? styles.final : ""}`} disabled={!valid} onClick={next}>
-              {step === LAST ? "Create trip" : "Next"}
+            <button className={`${styles.next} ${step === LAST ? styles.final : ""}`} disabled={!valid || saving} onClick={next}>
+              {step === LAST ? (saving ? "Creating…" : "Create trip") : "Next"}
             </button>
           </div>
         </footer>
