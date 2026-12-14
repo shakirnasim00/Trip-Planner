@@ -56,7 +56,7 @@ export default function DeleteTripDialog({ trip, onCancel, onConfirm }: Props) {
       </div>
       <div className={modal.modalBody}>
         <p id="delete-trip-desc" className={modal.modalLead}>
-          <strong style={{ color: "var(--ink)" }}>{current?.destination}</strong> will be deleted
+          <strong style={{ color: "var(--ink)" }}>{current && (current.name || current.destination)}</strong> will be deleted
           {items > 0 ? `, along with its ${items} planned ${items === 1 ? "item" : "items"}, budget and checklist` : ""}.
           This can&apos;t be undone.
         </p>

@@ -20,12 +20,12 @@ export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
       <button
         className={styles.remove}
         onClick={onRemove}
-        aria-label={`Delete ${trip.destination} trip`}
+        aria-label={`Delete ${trip.name || trip.destination} trip`}
       >
         <CloseIcon />
       </button>
       <div className={styles.body}>
-        <h3 className={styles.title}>{trip.destination}</h3>
+        <h3 className={styles.title}>{trip.name || trip.destination}</h3>
         <div className={styles.chips}>
           <span className={styles.tag}>
             <CalendarIcon />
