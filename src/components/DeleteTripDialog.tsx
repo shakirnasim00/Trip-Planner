@@ -65,7 +65,7 @@ export default function DeleteTripDialog({ trip, onCancel, onConfirm }: Props) {
             Cancel
           </button>
           <button
-            className={`${itinerary.removeBtn} ${itinerary.saveWide}`}
+            className={`${itinerary.removeBtn} ${itinerary.removeSoft} ${itinerary.saveWide}`}
             onClick={() => {
               if (!current) return;
               onConfirm(current.id);
