@@ -43,7 +43,7 @@ export default function BudgetCard({ trip, onEdit }: { trip: Trip; onEdit: (item
   }
 
   return (
-    <section className={styles.sideCard} aria-label="Budget">
+    <section className={`${styles.sideCard} ${styles.budgetCard}`} aria-label="Budget">
       {editing ? (
         <>
           <label className={styles.fieldLabel} htmlFor="budget-input">
@@ -87,7 +87,10 @@ export default function BudgetCard({ trip, onEdit }: { trip: Trip; onEdit: (item
             aria-label={trip.budget ? `Budget ${formatCad(trip.budget)} CAD. Edit budget` : undefined}
           >
             <span>{trip.budget ? `${formatCad(trip.budget)} CAD total` : "Add a budget"}</span>
-            <PencilIcon className={styles.pencil} />
+            {/* Sits in the card's top-right corner, clear of the amount */}
+            <span className={styles.cornerEdit} aria-hidden>
+              <PencilIcon className={styles.pencil} />
+            </span>
           </button>
           <p className={styles.budgetSub}>
             {!trip.budget
