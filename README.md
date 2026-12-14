@@ -71,13 +71,16 @@ Brand colours live in `src/app/globals.css`:
 
 Font is DM Sans, self-hosted via `@fontsource-variable/dm-sans`.
 
-## Data (for now)
+## Data
 
-Trips are saved in the browser's `localStorage` under `tripplanner.trips`. Photos are
-shrunk to 1200px JPEGs and stored inline, so storage fills after roughly 15–30 photo trips.
+Trips live in Supabase (tables in `supabase/migrations/0001_init.sql`); cover photos go to the
+private `trip-photos` bucket. Every read and write goes through `src/lib/tripStore.ts` (`useTrips`,
+`useTrip`, `addTrip`, `updateTrip`, `removeTrip`): the page updates at once, changes are written
+in the background, and a failed write is undone with a message. Changes from other people on a
+trip arrive live through Supabase Realtime.
 
-Every read and write goes through `src/lib/tripStore.ts` (`useTrips`, `useTrip`, `addTrip`,
-`updateTrip`, `removeTrip`). Moving to a real backend means replacing that one file.
+Trips saved in the browser before sign-in existed (`localStorage` key `tripplanner.trips`) are
+moved into the account the first time someone signs in on that browser.
 
 ## Next up
 
@@ -86,7 +89,9 @@ Every read and write goes through `src/lib/tripStore.ts` (`useTrips`, `useTrip`,
 - [x] Destination suggestions while typing (Photon / OpenStreetMap; free text still allowed)
 - [ ] Drag plans on the itinerary
 - [x] Sign in with Google or email and password (Supabase Auth)
-- [ ] Save trips in Supabase instead of the browser (replace `tripStore.ts`), invites and share links
+- [x] Save trips in Supabase instead of the browser
+- [ ] Deploy to Vercel
+- [ ] Invites and share links
 - [ ] Custom domain
-- [ ] Photo uploads to Supabase Storage instead of inline data
+- [x] Photo uploads to Supabase Storage instead of inline data
 - [ ] Real email invites and profile pictures in Who's going
