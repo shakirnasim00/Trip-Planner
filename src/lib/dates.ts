@@ -75,3 +75,22 @@ export function fmtTime(time: string): string {
   const hour = h % 12 || 12;
   return `${hour}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
 }
+
+/**
+ * Home page order: upcoming and current trips soonest first, then past trips (most recent first),
+ * then trips without dates (newest first).
+ */
+export function sortTripsByDate<T extends { start: string | null; end: string | null; createdAt: string }>(
+  trips: T[],
+  today: string = toIso(startOfToday()),
+): T[] {
+  const group = (t: T) => (!t.start || !t.end ? 2 : t.end >= today ? 0 : 1);
+  return [...trips].sort((a, b) => {
+    const ga = group(a);
+    const gb = group(b);
+    if (ga !== gb) return ga - gb;
+    if (ga === 0) return a.start!.localeCompare(b.start!);
+    if (ga === 1) return b.start!.localeCompare(a.start!);
+    return b.createdAt.localeCompare(a.createdAt);
+  });
+}

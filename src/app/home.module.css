@@ -9,12 +9,3 @@
   letter-spacing: -0.4px;
   margin: 0 0 28px;
 }
-.grid {
-  display: grid;
-  gap: 36px 32px;
-  justify-content: start;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px));
-}
-@media (max-width: 680px) {
-  .grid { grid-template-columns: 1fr; }
-}
