@@ -87,7 +87,9 @@ export default function NewTripPage() {
       setSaveError("This browser is out of storage space for photos. Remove the photo, or remove an older trip, then try again.");
       return;
     }
-    router.push("/");
+    // Straight into the new trip so they can start planning. replace() keeps the finished
+    // planner out of history, so Back goes to wherever they started it from.
+    router.replace(`/trips/${id}`);
   }
 
   return (
