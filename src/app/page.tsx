@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import DeleteTripDialog from "@/components/DeleteTripDialog";
 import Header from "@/components/Header";
 import TripCard, { NewTripButton } from "@/components/TripCard";
+import { TripCardSkeleton } from "@/components/Skeletons";
 import TripRow from "@/components/TripRow";
 import { sortTripsByDate } from "@/lib/dates";
 import { clearLastCreatedId, getLastCreatedId, removeTrip, useHydrated, useTrips } from "@/lib/tripStore";
@@ -28,14 +29,14 @@ export default function HomePage() {
       <Header />
       <main className={styles.home}>
         <h1 className={styles.heading}>Your trips</h1>
-        {hydrated && (
-          <TripRow label="Your trips">
-            <NewTripButton />
-            {sorted.map((trip) => (
-              <TripCard key={trip.id} trip={trip} isNew={trip.id === newId} onRemove={() => setDeleting(trip)} />
-            ))}
-          </TripRow>
-        )}
+        <TripRow label="Your trips">
+          <NewTripButton />
+          {hydrated
+            ? sorted.map((trip) => (
+                <TripCard key={trip.id} trip={trip} isNew={trip.id === newId} onRemove={() => setDeleting(trip)} />
+              ))
+            : [0, 1].map((i) => <TripCardSkeleton key={i} />)}
+        </TripRow>
       </main>
       <DeleteTripDialog trip={deleting} onCancel={() => setDeleting(null)} onConfirm={removeTrip} />
     </>

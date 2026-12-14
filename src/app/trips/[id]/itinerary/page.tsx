@@ -13,6 +13,7 @@ import DatesDialog from "@/components/trip/DatesDialog";
 import details from "@/components/trip/TripDetails.module.css";
 import TripNotFound from "@/components/trip/TripNotFound";
 import { longRange, tripDays } from "@/lib/dates";
+import { ItinerarySkeleton } from "@/components/Skeletons";
 import { useHydrated, useTrip } from "@/lib/tripStore";
 import { tripTitle } from "@/lib/types";
 
@@ -35,7 +36,14 @@ export default function ItineraryPage() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  if (!hydrated) return <Header />;
+  if (!hydrated) {
+    return (
+      <>
+        <Header />
+        <ItinerarySkeleton className={styles.page} />
+      </>
+    );
+  }
   if (!trip) return <TripNotFound />;
 
   return (

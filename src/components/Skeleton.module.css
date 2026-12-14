@@ -1,0 +1,25 @@
+/* Grey placeholder shapes shown while trips load */
+.bone {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--fill) 25%, #ececec 50%, var(--fill) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+/* Fade in after a beat, so a fast load never flashes them */
+.wrap { animation: appear 300ms ease 150ms both; }
+@keyframes appear { from { opacity: 0; } }
+
+.pill { border-radius: 999px; }
+.card { aspect-ratio: 3 / 4.15; border-radius: 32px; }
+.photo { aspect-ratio: 16 / 7; border-radius: 16px; }
+@media (max-width: 680px) { .photo { aspect-ratio: 4 / 3; } }
+.box { border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; gap: 12px; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.actions { display: flex; gap: 12px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.days { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 12px; overflow: hidden; }
+.day { display: grid; gap: 8px; align-content: start; }
