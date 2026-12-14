@@ -18,6 +18,7 @@ function normalize(raw: Partial<Trip>): Trip {
   return {
     id: String(raw.id),
     destination: raw.destination ?? "",
+    place: raw.place ?? null,
     start: raw.start ?? null,
     end: raw.end ?? null,
     party: raw.party ?? "solo",

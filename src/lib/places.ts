@@ -2,18 +2,18 @@
  * Destination suggestions from Photon (photon.komoot.io): a free, key-less place search built on
  * OpenStreetMap that's designed for search-as-you-type. Called straight from the browser.
  */
+import type { TripPlace } from "./types";
 
-export interface Place {
+/** One row in the dropdown, plus the place data saved on the trip when it's picked */
+export interface PlaceSuggestion {
   id: string;
-  /** What goes in the destination field, e.g. "Kyoto, Japan" */
-  label: string;
-  /** Main line in the dropdown, e.g. "Kyoto" */
-  name: string;
   /** Grey second line, e.g. "Kyoto Prefecture, Japan" */
   detail: string;
+  place: TripPlace;
 }
 
 interface PhotonFeature {
+  geometry?: { coordinates?: [number, number] };
   properties: {
     osm_type?: string;
     osm_id?: number;
@@ -22,7 +22,10 @@ interface PhotonFeature {
     county?: string;
     state?: string;
     country?: string;
+    countrycode?: string;
     type?: string;
+    /** [minLon, maxLat, maxLon, minLat] */
+    extent?: [number, number, number, number];
   };
 }
 
@@ -30,7 +33,7 @@ const ENDPOINT = "https://photon.komoot.io/api/";
 // Leave out streets and house numbers; keep cities, regions, countries and named places like parks
 const LAYERS = ["city", "district", "locality", "county", "state", "country", "other"];
 
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
   const q = query.trim();
   if (q.length < 2) return [];
   const params = new URLSearchParams({ q, limit: "8", lang: "en" });
@@ -40,19 +43,38 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
   const data = (await res.json()) as { features?: PhotonFeature[] };
 
   const seen = new Set<string>();
-  const places: Place[] = [];
-  for (const { properties: p } of data.features ?? []) {
-    if (!p.name) continue;
+  const out: PlaceSuggestion[] = [];
+  for (const { geometry, properties: p } of data.features ?? []) {
+    const [lon, lat] = geometry?.coordinates ?? [];
+    if (!p.name || typeof lat !== "number" || typeof lon !== "number") continue;
     const parts = [p.city, p.county, p.state, p.country].filter(
       (part, i, all): part is string => !!part && part !== p.name && all.indexOf(part) === i,
     );
     const detail = parts.join(", ");
-    const label = p.country && p.country !== p.name ? `${p.name}, ${p.country}` : p.name;
     const key = `${p.name}|${detail}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    places.push({ id: `${p.osm_type ?? ""}${p.osm_id ?? places.length}`, label: label.slice(0, 60), name: p.name, detail });
-    if (places.length === 6) break;
+
+    const label = (p.country && p.country !== p.name ? `${p.name}, ${p.country}` : p.name).slice(0, 60);
+    const osmId = p.osm_type && p.osm_id != null ? `${p.osm_type}${p.osm_id}` : null;
+    const e = p.extent;
+    out.push({
+      id: osmId ?? `${key}|${out.length}`,
+      detail,
+      place: {
+        name: p.name,
+        label,
+        region: p.state && p.state !== p.name ? p.state : null,
+        country: p.country ?? null,
+        countryCode: p.countrycode ? p.countrycode.toUpperCase() : null,
+        lat,
+        lon,
+        bounds: e ? [e[0], e[3], e[2], e[1]] : null,
+        type: p.type ?? null,
+        osmId,
+      },
+    });
+    if (out.length === 6) break;
   }
-  return places;
+  return out;
 }

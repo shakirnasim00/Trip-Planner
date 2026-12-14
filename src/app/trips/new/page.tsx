@@ -10,10 +10,11 @@ import PhotoDrop from "@/components/planner/PhotoDrop";
 import styles from "@/components/planner/Planner.module.css";
 import { newId } from "@/lib/ids";
 import { addTrip } from "@/lib/tripStore";
-import type { Party } from "@/lib/types";
+import type { Party, TripPlace } from "@/lib/types";
 
 interface Draft {
   destination: string;
+  place: TripPlace | null;
   start: string | null;
   end: string | null;
   notSure: boolean;
@@ -36,6 +37,7 @@ export default function NewTripPage() {
   const [saveError, setSaveError] = useState("");
   const [draft, setDraft] = useState<Draft>({
     destination: "",
+    place: null,
     start: null,
     end: null,
     notSure: false,
@@ -64,9 +66,11 @@ export default function NewTripPage() {
     if (!valid || leaving) return;
     if (step < LAST) return goTo(step + 1);
     const id = newId();
+    const destination = draft.destination.trim().replace(/\s+/g, " ");
     const saved = addTrip({
       id,
-      destination: draft.destination.trim().replace(/\s+/g, " "),
+      destination,
+      place: draft.place?.label === destination ? draft.place : null,
       start: draft.notSure ? null : draft.start,
       end: draft.notSure ? null : draft.end,
       party: draft.party!,
@@ -95,7 +99,7 @@ export default function NewTripPage() {
             <p className={styles.hint}>{STEPS[step].hint}</p>
             <div className={styles.body}>
               {step === 0 && (
-                <DestinationStep value={draft.destination} onChange={(destination) => set({ destination })} onSubmit={next} />
+                <DestinationStep value={draft.destination} onChange={(destination, place) => set({ destination, place })} onSubmit={next} />
               )}
               {step === 1 && (
                 <DateRangeCalendar

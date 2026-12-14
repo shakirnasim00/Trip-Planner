@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { searchPlaces, type Place } from "@/lib/places";
+import { searchPlaces, type PlaceSuggestion } from "@/lib/places";
+import type { TripPlace } from "@/lib/types";
 import { ArrowRight, SearchIcon } from "../icons";
 import styles from "./Planner.module.css";
 
 interface Props {
   value: string;
-  onChange: (value: string) => void;
+  /** place is set when a suggestion was picked, and null for anything typed */
+  onChange: (value: string, place: TripPlace | null) => void;
   onSubmit: () => void;
 }
 
@@ -18,7 +20,8 @@ interface Props {
 export default function DestinationStep({ value, onChange, onSubmit }: Props) {
   const listId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
-  const [places, setPlaces] = useState<Place[]>([]);
+  const [places, setPlaces] = useState<PlaceSuggestion[]>([]);
+  const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   // The text we last searched for; set to the picked label so picking doesn't search again
@@ -36,9 +39,12 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
         .then((found) => {
           setPlaces(found);
           setActive(-1);
+          setLoading(false);
         })
         .catch(() => {
-          if (!ctrl.signal.aborted) setPlaces([]);
+          if (ctrl.signal.aborted) return;
+          setPlaces([]);
+          setLoading(false);
         });
     }, 250);
     return () => {
@@ -56,10 +62,12 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, []);
 
-  const showList = open && places.length > 0;
+  // Skeleton rows while the first results load; after that, keep the last results until new ones land
+  const skeleton = loading && places.length === 0;
+  const showList = open && (places.length > 0 || skeleton);
 
-  function pick(place: Place) {
-    onChange(place.label);
+  function pick({ place }: PlaceSuggestion) {
+    onChange(place.label, place);
     setPlaces([]);
     setOpen(false);
     setActive(-1);
@@ -79,7 +87,7 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
       setOpen(false);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (showList && active >= 0) pick(places[active]);
+      if (showList && active >= 0 && places[active]) pick(places[active]);
       else onSubmit();
     }
   }
@@ -103,8 +111,9 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
           aria-controls={listId}
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
           onChange={(e) => {
-            onChange(e.target.value);
+            onChange(e.target.value, null);
             setQuery(e.target.value);
+            setLoading(e.target.value.trim().length >= 2);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
@@ -116,10 +125,26 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
       </div>
 
       {showList && (
-        <ul className={styles.suggestions} id={listId} role="listbox" aria-label="Suggested destinations">
-          {places.map((place, i) => (
+        <ul
+          className={styles.suggestions}
+          id={listId}
+          role="listbox"
+          aria-label="Suggested destinations"
+          aria-busy={skeleton}
+        >
+          {skeleton &&
+            [0, 1, 2].map((i) => (
+              <li key={i} className={styles.suggestion} aria-hidden>
+                <span className={`${styles.pin} ${styles.shimmer}`} />
+                <span className={styles.suggestionText}>
+                  <span className={`${styles.bar} ${styles.shimmer}`} style={{ width: `${[42, 30, 36][i]}%` }} />
+                  <span className={`${styles.bar} ${styles.barSmall} ${styles.shimmer}`} style={{ width: `${[58, 44, 50][i]}%` }} />
+                </span>
+              </li>
+            ))}
+          {places.map((suggestion, i) => (
             <li
-              key={place.id}
+              key={suggestion.id}
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
@@ -127,7 +152,7 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
               // pointerdown so the pick lands before the input loses focus
               onPointerDown={(e) => {
                 e.preventDefault();
-                pick(place);
+                pick(suggestion);
               }}
               onPointerMove={() => setActive(i)}
             >
@@ -135,8 +160,8 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
                 <PinIcon />
               </span>
               <span className={styles.suggestionText}>
-                <strong>{place.name}</strong>
-                {place.detail && <span>{place.detail}</span>}
+                <strong>{suggestion.place.name}</strong>
+                {suggestion.detail && <span>{suggestion.detail}</span>}
               </span>
             </li>
           ))}
