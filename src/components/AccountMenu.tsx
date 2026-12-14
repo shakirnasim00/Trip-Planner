@@ -62,15 +62,27 @@ export default function AccountMenu() {
           <AccountIcon />
         )}
       </button>
-      {open && user && (
+      {open && (
         <div className={styles.menu} role="menu">
-          <div className={styles.who}>
-            <strong>{name}</strong>
-            <span>{user.email}</span>
-          </div>
-          <button className={styles.menuItem} role="menuitem" onClick={signOut}>
-            Sign out
-          </button>
+          {user ? (
+            <>
+              <div className={styles.who}>
+                <strong>{name}</strong>
+                <span>{user.email}</span>
+              </div>
+              <button className={styles.menuItem} role="menuitem" onClick={signOut}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <button
+              className={styles.menuItem}
+              role="menuitem"
+              onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)}
+            >
+              Sign in
+            </button>
+          )}
         </div>
       )}
     </div>
