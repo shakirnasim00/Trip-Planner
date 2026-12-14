@@ -244,6 +244,8 @@
 .stay { --tint: #F7EFE4; --accent: #8A5A1F; }
 .activity { --tint: #E6F2EC; --accent: #23694B; }
 .road { --tint: #F0EBF7; --accent: #5B3F8C; }
+.event { --tint: #F9E8EC; --accent: #9B2F4A; }
+.food { --tint: #F8F0DA; --accent: #7A5A10; }
 
 .breakdown { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .breakdownEmpty { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

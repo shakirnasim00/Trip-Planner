@@ -18,7 +18,7 @@ export interface Todo {
   link: string | null;
 }
 
-export type PlanKind = "flight" | "stay" | "activity" | "road";
+export type PlanKind = "flight" | "stay" | "road" | "event" | "activity" | "food";
 
 /** Something scheduled on the itinerary. Plans with no day go to the trip's todos instead. */
 export interface Plan {
@@ -102,9 +102,11 @@ export const PARTY_LABEL: Record<Party, string> = {
 
 export const PLAN_LABEL: Record<PlanKind, string> = {
   flight: "Flight",
-  stay: "Accommodation",
-  activity: "Activity",
+  stay: "Stay",
   road: "Road",
+  event: "Event",
+  activity: "Activity",
+  food: "Food",
 };
 
 /** The trip's heading: its custom name, or "Trip to {destination}" */

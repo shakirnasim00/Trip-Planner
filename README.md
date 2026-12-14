@@ -16,7 +16,7 @@ npm run dev
 
 Then open http://localhost:3000. You'll be asked to sign in first.
 
-The database schema lives in `supabase/migrations/`; run it in the Supabase SQL Editor for a new project.
+The database schema lives in `supabase/migrations/`; run each file in order in the Supabase SQL Editor.
 
 | Script | What it does |
 | --- | --- |

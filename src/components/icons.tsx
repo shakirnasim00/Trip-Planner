@@ -143,10 +143,24 @@ export const StayIcon = (p: P) => (
   </svg>
 );
 
-export const ActivityIcon = (p: P) => (
+export const EventIcon = (p: P) => (
   <svg {...base} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" {...p}>
     <path d="M4 10a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z" />
     <path d="M20 9v14" strokeDasharray="2.5 2.5" />
+  </svg>
+);
+
+export const ActivityIcon = (p: P) => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" {...p}>
+    <path d="M16 29s-9-8.2-9-15a9 9 0 0 1 18 0c0 6.8-9 15-9 15z" />
+    <circle cx="16" cy="14" r="3.2" />
+  </svg>
+);
+
+export const FoodIcon = (p: P) => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M9 3v8a3 3 0 0 0 6 0V3M12 3v26" />
+    <path d="M23 29V3c-3 1.5-4.5 5-4.5 9.5V18H23" />
   </svg>
 );
 
@@ -159,6 +173,6 @@ export const CarIcon = (p: P) => (
 );
 
 export const PlanIcon = ({ kind, ...p }: P & { kind: PlanKind }) => {
-  const Icon = { flight: FlightIcon, stay: StayIcon, activity: ActivityIcon, road: CarIcon }[kind];
+  const Icon = { flight: FlightIcon, stay: StayIcon, road: CarIcon, event: EventIcon, activity: ActivityIcon, food: FoodIcon }[kind];
   return <Icon {...p} />;
 };

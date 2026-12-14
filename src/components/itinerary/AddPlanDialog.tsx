@@ -26,12 +26,22 @@ export type Editing = { from: "plan"; plan: Plan } | { from: "todo"; todo: Todo 
 
 type When = "day" | "time" | "unsure";
 
-const KINDS: PlanKind[] = ["flight", "stay", "activity", "road"];
+const KINDS: PlanKind[] = ["flight", "stay", "road", "event", "activity", "food"];
+const HINT: Record<PlanKind, string> = {
+  flight: "Flights & layovers",
+  stay: "Hotels & rentals",
+  road: "Drives & road trips",
+  event: "Tickets & bookings",
+  activity: "Plans & things to do",
+  food: "Restaurants & cafés",
+};
 const PLACEHOLDER: Record<PlanKind, string> = {
   flight: "e.g. Flight to Paris",
   stay: "e.g. Hotel Le Marais",
-  activity: "e.g. Louvre Museum",
   road: "e.g. Drive to Normandy",
+  event: "e.g. Concert at the Olympia",
+  activity: "e.g. Louvre Museum",
+  food: "e.g. Dinner at Le Comptoir",
 };
 
 export default function AddPlanDialog({ trip, days, open, editing, onClose, onSaved }: Props) {
@@ -212,7 +222,10 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
                 <span className={styles.kindIcon}>
                   <PlanIcon kind={k} />
                 </span>
-                {PLAN_LABEL[k]}
+                <span className={styles.kindText}>
+                  <strong>{PLAN_LABEL[k]}</strong>
+                  <small>{HINT[k]}</small>
+                </span>
               </button>
             ))}
           </div>
