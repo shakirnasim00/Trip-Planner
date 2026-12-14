@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AccountIcon, LogoMark } from "./icons";
+import AccountMenu from "./AccountMenu";
+import { LogoMark } from "./icons";
 import styles from "./Header.module.css";
 
 interface HeaderProps {
@@ -20,9 +21,7 @@ export default function Header({ onExit }: HeaderProps) {
             Exit
           </button>
         ) : (
-          <button className={styles.avatar} aria-label="Account (sign-in coming soon)">
-            <AccountIcon />
-          </button>
+          <AccountMenu />
         )}
       </div>
     </header>
