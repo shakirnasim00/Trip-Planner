@@ -8,7 +8,8 @@ import styles from "./TripCard.module.css";
 interface TripCardProps {
   trip: Trip;
   isNew?: boolean;
-  onRemove: (id: string) => void;
+  /** Asks to delete the trip; the home page confirms first */
+  onRemove: () => void;
 }
 
 export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
@@ -18,8 +19,8 @@ export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
       <div className={styles.glass} />
       <button
         className={styles.remove}
-        onClick={() => onRemove(trip.id)}
-        aria-label={`Remove ${trip.destination} trip`}
+        onClick={onRemove}
+        aria-label={`Delete ${trip.destination} trip`}
       >
         <CloseIcon />
       </button>

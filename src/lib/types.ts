@@ -51,9 +51,32 @@ export interface Invite {
   email: string;
 }
 
+/** The map place behind a trip's destination, when it was picked from the suggestions */
+export interface TripPlace {
+  /** e.g. "Kyoto" */
+  name: string;
+  /** What the destination was set to, e.g. "Kyoto, Japan" */
+  label: string;
+  /** State, province or prefecture */
+  region: string | null;
+  country: string | null;
+  /** ISO 3166-1 alpha-2, upper case, e.g. "JP" */
+  countryCode: string | null;
+  lat: number;
+  lon: number;
+  /** [west, south, east, north] in degrees, when the place is an area */
+  bounds: [number, number, number, number] | null;
+  /** city, state, country, … as OpenStreetMap classifies it */
+  type: string | null;
+  /** OpenStreetMap id, e.g. "R357794" */
+  osmId: string | null;
+}
+
 export interface Trip {
   id: string;
   destination: string;
+  /** Set when the destination was picked from the place suggestions; null for free text */
+  place: TripPlace | null;
   /** ISO date (yyyy-mm-dd), or null when the user picked "I'm not sure yet" */
   start: string | null;
   end: string | null;

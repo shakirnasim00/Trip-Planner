@@ -80,8 +80,8 @@ Every read and write goes through `src/lib/tripStore.ts` (`useTrips`, `useTrip`,
 
 - [x] Itinerary page
 - [x] Edit plans and change trip dates
+- [x] Destination suggestions while typing (Photon / OpenStreetMap; free text still allowed)
 - [ ] Drag plans on the itinerary
-- [ ] Login / auth
-- [ ] Database + API (replace `tripStore.ts`)
-- [ ] Photo uploads to file storage (S3 / Cloudinary) instead of inline data
+- [ ] 📌 On hold until features are done: Supabase backend — login / auth, database (replace `tripStore.ts`), custom domain
+- [ ] Photo uploads to Supabase Storage instead of inline data
 - [ ] Real email invites and profile pictures in Who's going

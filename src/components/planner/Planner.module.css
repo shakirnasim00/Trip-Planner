@@ -34,6 +34,64 @@
 }
 .search:focus-within { border-color: var(--ink); box-shadow: var(--float); }
 .searchIcon { width: 18px; height: 18px; flex: none; color: var(--muted); }
+
+/* Place suggestions under the destination search */
+.destination { position: relative; }
+.suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--float);
+  animation: suggestIn 160ms ease-out;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.suggestionActive { background: var(--fill); }
+.pin {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  color: var(--ink);
+}
+.suggestionActive .pin { background: var(--bg); }
+.suggestionText { display: flex; flex-direction: column; min-width: 0; }
+.suggestionText strong { font-size: 16px; font-weight: 600; }
+.suggestionText span {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggestionText:has(.bar) { flex: 1; gap: 8px; }
+.bar { display: block; height: 14px; border-radius: 7px; }
+.barSmall { height: 11px; }
+.shimmer {
+  background: linear-gradient(90deg, var(--fill) 25%, #ececec 50%, var(--fill) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes suggestIn { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .suggestions, .shimmer { animation: none; } }
 .search input {
   flex: 1;
   min-width: 0;
