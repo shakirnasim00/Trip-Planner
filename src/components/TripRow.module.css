@@ -1,0 +1,60 @@
+.wrap { position: relative; }
+
+/* Extra room inside the scroller so hover lift, tilt and shadows aren't clipped */
+.row {
+  --room: 28px;
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--room);
+  padding: var(--room) var(--room) 72px;
+  margin: calc(-1 * var(--room)) calc(-1 * var(--room)) -44px;
+  scrollbar-width: none;
+  /* Fade the sides so cards and shadows ease out instead of ending in a hard line */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--room), #000 calc(100% - var(--room)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--room), #000 calc(100% - var(--room)), transparent);
+}
+.row::-webkit-scrollbar { display: none; }
+.row:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; border-radius: 36px; }
+.row > * {
+  flex: none;
+  width: clamp(280px, 26vw, 340px);
+  scroll-snap-align: start;
+}
+/* The "Plan a New Trip" button: narrower, always first */
+.row > :first-child { width: 180px; }
+
+@media (max-width: 680px) {
+  .row { gap: 16px; }
+  .row > * { width: min(82vw, 340px); }
+  .row > :first-child { width: 132px; }
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--float);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms, transform 200ms;
+}
+.arrow svg { width: 14px; height: 14px; }
+.arrow:hover { transform: scale(1.06); }
+.arrow[data-show] { opacity: 1; pointer-events: auto; }
+.back { left: -22px; }
+.forward { right: -22px; }
+/* Touch screens swipe instead */
+@media (hover: none) { .arrow { display: none; } }

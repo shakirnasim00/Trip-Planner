@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useRef, type PointerEvent } from "react";
 import { shortRange } from "@/lib/dates";
 import { PARTY_LABEL, type Trip } from "@/lib/types";
 import TripCover from "./TripCover";
@@ -12,11 +15,52 @@ interface TripCardProps {
   onRemove: () => void;
 }
 
+// Tilt: the card leans toward the cursor in 3D, with a soft shine where the cursor is
+const MAX_TILT = 4; // degrees at the card's edge
+
 export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
+  const ref = useRef<HTMLElement>(null);
+  const frame = useRef(0);
+
+  function onMove(e: PointerEvent<HTMLElement>) {
+    // Mouse and pen only: on touch screens a tilt would fight with scrolling
+    if (e.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = ref.current;
+    if (!card) return;
+    const { left, top, width, height } = card.getBoundingClientRect();
+    const x = (e.clientX - left) / width; // 0 → 1 across
+    const y = (e.clientY - top) / height; // 0 → 1 down
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      card.dataset.tilting = "";
+      card.style.setProperty("--rx", `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+      card.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+    });
+  }
+
+  function onLeave() {
+    const card = ref.current;
+    if (!card) return;
+    cancelAnimationFrame(frame.current);
+    delete card.dataset.tilting;
+    for (const v of ["--rx", "--ry", "--gx", "--gy"]) card.style.removeProperty(v);
+  }
+
   return (
-    <article className={`${styles.card} ${isNew ? styles.isNew : ""}`}>
+    <article
+      ref={ref}
+      className={`${styles.card} ${isNew ? styles.isNew : ""}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+    >
       <TripCover trip={trip} className={styles.cover} />
-      <div className={styles.glass} />
+      {/* A blurred copy of the cover (not backdrop-filter, which loses its fade mask while tilted) */}
+      <div className={styles.glass} aria-hidden>
+        <TripCover trip={trip} className={styles.glassCover} />
+      </div>
+      <div className={styles.shine} aria-hidden />
       <button
         className={styles.remove}
         onClick={onRemove}

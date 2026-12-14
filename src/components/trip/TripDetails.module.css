@@ -207,6 +207,21 @@
   font-weight: 600;
 }
 .budgetAmount span { text-decoration: underline; text-underline-offset: 3px; }
+.budgetCard { position: relative; }
+.budgetCard .budgetAmount { padding-right: 36px; }
+.cornerEdit {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  transition: background 150ms;
+}
+.budgetAmount:hover .cornerEdit, .budgetAmount:focus-visible .cornerEdit { background: var(--fill); }
 .budgetSub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
 .money {
   display: flex;
@@ -312,8 +327,10 @@
 .chipHint { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
 
 /* Wishlist + Before You Go, side by side under Who's going */
-.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start; }
-.listCard { box-shadow: none; padding: 20px; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: stretch; }
+/* Side-by-side cards match heights; the add row sits at the bottom so the shorter card doesn't look cut off */
+.listCard { box-shadow: none; padding: 20px; display: flex; flex-direction: column; }
+.listCard .addRow { margin-top: auto; padding-top: 16px; }
 .listCard h3 { margin-bottom: 4px; }
 .cardSub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 

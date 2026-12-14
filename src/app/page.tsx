@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DeleteTripDialog from "@/components/DeleteTripDialog";
 import Header from "@/components/Header";
 import TripCard, { NewTripButton } from "@/components/TripCard";
+import TripRow from "@/components/TripRow";
+import { sortTripsByDate } from "@/lib/dates";
 import { clearLastCreatedId, getLastCreatedId, removeTrip, useHydrated, useTrips } from "@/lib/tripStore";
 import type { Trip } from "@/lib/types";
 import styles from "./home.module.css";
@@ -13,6 +15,7 @@ export default function HomePage() {
   const hydrated = useHydrated();
   const newId = getLastCreatedId();
   const [deleting, setDeleting] = useState<Trip | null>(null);
+  const sorted = useMemo(() => sortTripsByDate(trips), [trips]);
 
   // Let the new card animate in once, then forget it
   useEffect(() => {
@@ -26,12 +29,12 @@ export default function HomePage() {
       <main className={styles.home}>
         <h1 className={styles.heading}>Your trips</h1>
         {hydrated && (
-          <div className={styles.grid}>
-            {trips.map((trip) => (
+          <TripRow label="Your trips">
+            <NewTripButton />
+            {sorted.map((trip) => (
               <TripCard key={trip.id} trip={trip} isNew={trip.id === newId} onRemove={() => setDeleting(trip)} />
             ))}
-            <NewTripButton />
-          </div>
+          </TripRow>
         )}
       </main>
       <DeleteTripDialog trip={deleting} onCancel={() => setDeleting(null)} onConfirm={removeTrip} />
