@@ -17,6 +17,7 @@ import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
 import { longRange, nightsBetween, tripDays } from "@/lib/dates";
+import { TripSkeleton } from "@/components/Skeletons";
 import { useHydrated, useTrip } from "@/lib/tripStore";
 import { PARTY_LABEL } from "@/lib/types";
 
@@ -40,7 +41,14 @@ export default function TripDetailsPage() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  if (!hydrated) return <Header />;
+  if (!hydrated) {
+    return (
+      <>
+        <Header />
+        <TripSkeleton />
+      </>
+    );
+  }
   if (!trip) return <TripNotFound />;
 
   const hasDates = !!(trip.start && trip.end);
