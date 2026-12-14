@@ -24,3 +24,27 @@ export function shrinkImage(file: File, max = 1200, quality = 0.82): Promise<str
     reader.readAsDataURL(file);
   });
 }
+
+/** Centre-crops an image to a square and returns a JPEG blob, for profile pictures. */
+export function squareImage(file: File, size = 512, quality = 0.85): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Unreadable image"));
+    };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const out = Math.min(size, side);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = out;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return reject(new Error("Canvas unavailable"));
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't encode image"))), "image/jpeg", quality);
+    };
+    img.src = url;
+  });
+}

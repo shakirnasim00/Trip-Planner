@@ -1,25 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { useProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/client";
-import { AccountIcon } from "./icons";
+import Avatar from "./Avatar";
 import styles from "./Header.module.css";
 
-/** The round account button in the header: who's signed in, and Sign out */
+/** The round account button in the header: who's signed in, Your profile, and Sign out */
 export default function AccountMenu() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const { user, name, avatar } = useProfile();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const auth = createClient().auth;
-    auth.getUser().then(({ data }) => setUser(data.user));
-    const { data } = auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-    return () => data.subscription.unsubscribe();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -39,10 +33,6 @@ export default function AccountMenu() {
     router.refresh();
   }
 
-  const meta = user?.user_metadata ?? {};
-  const name: string = meta.full_name || meta.name || user?.email?.split("@")[0] || "";
-  const avatar: string | undefined = meta.avatar_url || meta.picture;
-
   return (
     <div className={styles.account} ref={ref}>
       <button
@@ -52,15 +42,7 @@ export default function AccountMenu() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        {avatar ? (
-          // Google profile pictures; not worth next/image's remote config for a 42px circle
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} alt="" referrerPolicy="no-referrer" />
-        ) : name ? (
-          <span className={styles.initial}>{name.charAt(0).toUpperCase()}</span>
-        ) : (
-          <AccountIcon />
-        )}
+        <Avatar name={user ? name : ""} src={avatar} />
       </button>
       {open && (
         <div className={styles.menu} role="menu">
@@ -70,6 +52,9 @@ export default function AccountMenu() {
                 <strong>{name}</strong>
                 <span>{user.email}</span>
               </div>
+              <Link href="/profile" className={styles.menuItem} role="menuitem" onClick={() => setOpen(false)}>
+                Your profile
+              </Link>
               <button className={styles.menuItem} role="menuitem" onClick={signOut}>
                 Sign out
               </button>

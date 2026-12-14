@@ -38,8 +38,9 @@
 }
 .avatar svg { width: 22px; height: 22px; }
 .avatar { overflow: hidden; padding: 0; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
-.initial { font-size: 17px; font-weight: 600; color: var(--ink); }
+.avatarImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.initial { font-size: 0.42em; font-weight: 600; color: var(--ink); }
+.avatar { font-size: 42px; }
 
 .account { position: relative; }
 .menu {
@@ -60,7 +61,10 @@
 .who strong { font-size: 15px; }
 .who span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .menuItem {
+  display: block;
   width: 100%;
+  color: var(--ink);
+  text-decoration: none;
   padding: 10px 12px;
   border: 0;
   border-radius: 10px;
