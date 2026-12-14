@@ -16,7 +16,7 @@ interface TripCardProps {
 }
 
 // Tilt: the card leans toward the cursor in 3D, with a soft shine where the cursor is
-const MAX_TILT = 8; // degrees at the card's edge
+const MAX_TILT = 4; // degrees at the card's edge
 
 export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
   const ref = useRef<HTMLElement>(null);
@@ -56,7 +56,10 @@ export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
       onPointerLeave={onLeave}
     >
       <TripCover trip={trip} className={styles.cover} />
-      <div className={styles.glass} />
+      {/* A blurred copy of the cover (not backdrop-filter, which loses its fade mask while tilted) */}
+      <div className={styles.glass} aria-hidden>
+        <TripCover trip={trip} className={styles.glassCover} />
+      </div>
       <div className={styles.shine} aria-hidden />
       <button
         className={styles.remove}
