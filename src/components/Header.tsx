@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AccountMenu from "./AccountMenu";
+import StoreToast from "./StoreToast";
 import { LogoMark } from "./icons";
 import styles from "./Header.module.css";
 
@@ -24,6 +25,7 @@ export default function Header({ onExit }: HeaderProps) {
           <AccountMenu />
         )}
       </div>
+      <StoreToast />
     </header>
   );
 }
