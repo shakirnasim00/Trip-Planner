@@ -84,6 +84,7 @@ export default function NewTripPage() {
       plans: [],
       checklist: [],
       invites: [],
+      members: [],
       createdAt: new Date().toISOString(),
     });
     if (!saved) {

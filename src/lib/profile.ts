@@ -11,7 +11,8 @@ export interface Profile {
   avatar_url: string | null;
 }
 
-const CHANGED = "tripplanner:profile-changed";
+export const PROFILE_CHANGED = "tripplanner:profile-changed";
+const CHANGED = PROFILE_CHANGED;
 
 /** Tell every useProfile() on the page (e.g. the header) to reload after an edit */
 export function announceProfileChange() {

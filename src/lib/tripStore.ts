@@ -12,6 +12,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { newId } from "./ids";
+import { PROFILE_CHANGED } from "./profile";
 import { createClient } from "./supabase/client";
 import {
   changedTripColumns,
@@ -22,6 +23,8 @@ import {
   tripColumns,
   type ChecklistRow,
   type InviteRow,
+  type MemberRow,
+  type ProfileRow,
   type ItemRow,
   type TripRow,
 } from "./tripRows";
@@ -80,6 +83,8 @@ function fail(text: string, error?: unknown) {
 function start() {
   if (started || typeof window === "undefined") return;
   started = true;
+  // A new name or picture shows in Who's going
+  window.addEventListener(PROFILE_CHANGED, () => userId && scheduleRefresh());
   const auth = supabase().auth;
   auth.onAuthStateChange((event, session) => {
     const id = session?.user.id ?? null;
@@ -121,14 +126,15 @@ function load(): Promise<void> {
 async function fetchAll() {
   const sb = supabase();
   const forUser = userId;
-  const [trips, items, checklist, invites] = await Promise.all([
+  const [trips, items, checklist, invites, members] = await Promise.all([
     sb.from("trips").select("id, destination, name, place, start_date, end_date, party, photo_path, budget, created_at").order("created_at", { ascending: false }),
     sb.from("trip_items").select("id, trip_id, kind, title, day, start_time, end_time, cost, booked, link").order("created_at"),
     sb.from("checklist_items").select("id, trip_id, text, done").order("created_at"),
     sb.from("trip_invites").select("id, trip_id, email").not("email", "is", null).is("accepted_at", null).is("revoked_at", null).order("created_at"),
+    sb.from("trip_members").select("trip_id, user_id, role").order("joined_at"),
   ]);
   if (forUser !== userId) return; // signed out or switched account meanwhile
-  const error = trips.error ?? items.error ?? checklist.error ?? invites.error;
+  const error = trips.error ?? items.error ?? checklist.error ?? invites.error ?? members.error;
   if (error) {
     set({ status: "ready" });
     return fail("Couldn't load your trips. Check your connection and refresh the page.", error);
@@ -149,6 +155,15 @@ async function fetchAll() {
   const itemsBy = byTrip(items.data as ItemRow[]);
   const checksBy = byTrip(checklist.data as ChecklistRow[]);
   const invitesBy = byTrip(invites.data as InviteRow[]);
+  const membersBy = byTrip(members.data as MemberRow[]);
+
+  // Names and pictures of everyone on these trips (co-travellers' profiles are readable)
+  const ids = [...new Set((members.data as MemberRow[]).map((m) => m.user_id))];
+  const { data: profileRows } = ids.length
+    ? await sb.from("profiles").select("id, email, display_name, avatar_url").in("id", ids)
+    : { data: [] };
+  if (forUser !== userId) return;
+  const profiles = new Map(((profileRows ?? []) as ProfileRow[]).map((p) => [p.id, p]));
 
   set({
     status: "ready",
@@ -159,6 +174,8 @@ async function fetchAll() {
         checksBy.get(r.id) ?? [],
         invitesBy.get(r.id) ?? [],
         r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
+        membersBy.get(r.id) ?? [],
+        profiles,
       ),
     ),
   });
@@ -462,6 +479,7 @@ function fromLegacy(raw: Partial<Trip>): Trip | null {
       link: t.link ?? null,
     })),
     checklist: (raw.checklist ?? []).map((c) => ({ ...c, id: newId() })),
+    members: [],
     invites: (raw.invites ?? []).flatMap((i: Invite | string) => {
       const email = (typeof i === "string" ? i : i?.email)?.trim();
       return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? [{ id: newId(), email }] : [];

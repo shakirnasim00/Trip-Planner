@@ -396,6 +396,9 @@
 .avatar + .avatar { margin-left: -10px; }
 .avatar svg { width: 100%; height: 100%; }
 .pending { background: var(--line-strong); }
+/* A real person: their picture, or their initial on a soft grey */
+.person { background: #E8E8E8; font-size: 44px; }
+.person img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .more { background: var(--fill); color: var(--ink); font-size: 13px; font-weight: 600; }
 .peopleText { color: var(--muted); font-size: 15px; }
 .inviteBtn {
