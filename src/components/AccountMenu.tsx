@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/client";
+import { useIncomingInvites } from "@/lib/tripStore";
 import Avatar from "./Avatar";
 import styles from "./Header.module.css";
 
-/** The round account button in the header: who's signed in, Your profile, and Sign out */
+/** The round account button in the header: who's signed in, Your profile, Invites, and Sign out */
 export default function AccountMenu() {
   const router = useRouter();
   const { user, name, avatar } = useProfile();
+  const invites = useIncomingInvites().length;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -37,13 +39,19 @@ export default function AccountMenu() {
     <div className={styles.account} ref={ref}>
       <button
         className={styles.avatar}
-        aria-label={user ? `Account: ${name}` : "Account"}
+        aria-label={user ? `Account: ${name}${invites ? `, ${invites} new trip ${invites === 1 ? "invite" : "invites"}` : ""}` : "Account"}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         <Avatar name={user ? name : ""} src={avatar} />
       </button>
+      {/* A red count on the avatar, so a waiting invite is noticed before the menu is opened */}
+      {user && invites > 0 && (
+        <span className={styles.avatarBadge} aria-hidden>
+          {invites > 9 ? "9+" : invites}
+        </span>
+      )}
       {open && (
         <div className={styles.menu} role="menu">
           {user ? (
@@ -54,6 +62,14 @@ export default function AccountMenu() {
               </div>
               <Link href="/profile" className={styles.menuItem} role="menuitem" onClick={() => setOpen(false)}>
                 Your profile
+              </Link>
+              <Link href="/invites" className={`${styles.menuItem} ${styles.menuRow}`} role="menuitem" onClick={() => setOpen(false)}>
+                Invites
+                {invites > 0 && (
+                  <span className={styles.badge} aria-label={`${invites} new`}>
+                    {invites > 9 ? "9+" : invites}
+                  </span>
+                )}
               </Link>
               <button className={styles.menuItem} role="menuitem" onClick={signOut}>
                 Sign out

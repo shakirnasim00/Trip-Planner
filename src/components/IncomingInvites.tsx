@@ -10,9 +10,9 @@ import styles from "./invite/Invite.module.css";
 import TripCover from "./TripCover";
 
 /** "Alice invited you to Kyoto · Decline / Join trip" cards at the top of the home page */
-export default function IncomingInvites() {
+export default function IncomingInvites({ empty }: { empty?: React.ReactNode }) {
   const invites = useIncomingInvites();
-  if (!invites.length) return null;
+  if (!invites.length) return empty ?? null;
   return (
     <section className={styles.list} aria-label="Trip invites">
       {invites.map((i) => (
