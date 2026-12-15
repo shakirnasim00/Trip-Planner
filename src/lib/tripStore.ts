@@ -127,7 +127,7 @@ async function fetchAll() {
   const sb = supabase();
   const forUser = userId;
   const [trips, items, checklist, invites, members] = await Promise.all([
-    sb.from("trips").select("id, destination, name, place, start_date, end_date, party, photo_path, budget, created_at").order("created_at", { ascending: false }),
+    sb.from("trips").select("id, destination, name, place, start_date, end_date, party, photo_path, budget, playlist_url, created_at").order("created_at", { ascending: false }),
     sb.from("trip_items").select("id, trip_id, kind, title, day, start_time, end_time, cost, booked, link").order("created_at"),
     sb.from("checklist_items").select("id, trip_id, text, done").order("created_at"),
     sb.from("trip_invites").select("id, trip_id, email").not("email", "is", null).is("accepted_at", null).is("revoked_at", null).order("created_at"),
@@ -461,6 +461,7 @@ function fromLegacy(raw: Partial<Trip>): Trip | null {
     party: raw.party ?? "solo",
     photo: raw.photo ?? null,
     budget: raw.budget ?? null,
+    playlist: null,
     plans: (raw.plans ?? []).map((p) => ({
       ...p,
       id: newId(),

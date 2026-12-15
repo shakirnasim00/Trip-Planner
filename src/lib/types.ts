@@ -96,6 +96,8 @@ export interface Trip {
   photo: string | null;
   /** Total budget in CAD */
   budget: number | null;
+  /** Spotify playlist link (https://open.spotify.com/playlist/…), or null */
+  playlist: string | null;
   todos: Todo[];
   plans: Plan[];
   checklist: ChecklistItem[];

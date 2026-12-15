@@ -14,6 +14,7 @@ export interface TripRow {
   party: Party;
   photo_path: string | null;
   budget: number | null;
+  playlist_url: string | null;
   created_at: string;
 }
 
@@ -86,6 +87,7 @@ export function rowsToTrip(
     party: row.party,
     photo: photoUrl,
     budget: num(row.budget),
+    playlist: row.playlist_url ?? null,
     todos,
     plans,
     checklist: checklist.map((c): ChecklistItem => ({ id: c.id, text: c.text, done: c.done })),
@@ -113,6 +115,7 @@ export function tripColumns(t: Trip) {
     end_date: t.end,
     party: t.party,
     budget: t.budget,
+    playlist_url: t.playlist,
   };
 }
 
