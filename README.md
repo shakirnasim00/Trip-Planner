@@ -90,8 +90,8 @@ moved into the account the first time someone signs in on that browser.
 - [ ] Drag plans on the itinerary
 - [x] Sign in with Google or email and password (Supabase Auth)
 - [x] Save trips in Supabase instead of the browser
-- [ ] Deploy to Vercel
-- [ ] Invites and share links
+- [x] Deploy to Vercel
+- [x] Invites and share links (join or decline; leave or remove people)
 - [ ] Custom domain
 - [x] Photo uploads to Supabase Storage instead of inline data
 - [ ] Real email invites and profile pictures in Who's going

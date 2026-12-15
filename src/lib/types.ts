@@ -46,9 +46,31 @@ export interface ChecklistItem {
   done: boolean;
 }
 
+/** An email invite that hasn't been answered yet */
 export interface Invite {
   id: string;
   email: string;
+  /** The secret part of their invite link: /invite/{token} */
+  token: string;
+}
+
+/** The trip's "anyone with the link can join" invite */
+export interface ShareLink {
+  id: string;
+  token: string;
+}
+
+/** An email invite waiting for the signed-in person (shown on their home page) */
+export interface IncomingInvite {
+  token: string;
+  tripId: string;
+  title: string;
+  destination: string;
+  start: string | null;
+  end: string | null;
+  party: Party;
+  invitedByName: string | null;
+  invitedByAvatar: string | null;
 }
 
 /** The map place behind a trip's destination, when it was picked from the suggestions */
@@ -104,6 +126,10 @@ export interface Trip {
   invites: Invite[];
   /** People on the trip, in the order they joined. Read-only: changed by joining, not by updateTrip. */
   members: Member[];
+  /** The share link, if one is turned on */
+  shareLink: ShareLink | null;
+  /** Your role on this trip: owners can delete it and remove people */
+  role: "owner" | "editor";
   createdAt: string;
 }
 

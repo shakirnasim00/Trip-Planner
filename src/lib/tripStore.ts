@@ -28,7 +28,7 @@ import {
   type ItemRow,
   type TripRow,
 } from "./tripRows";
-import type { Invite, Trip } from "./types";
+import type { IncomingInvite, Invite, Party, Trip } from "./types";
 
 type Status = "idle" | "loading" | "ready";
 export interface StoreMessage {
@@ -39,10 +39,13 @@ export interface StoreMessage {
 interface State {
   status: Status;
   trips: Trip[];
+  /** Email invites waiting for the signed-in person */
+  incoming: IncomingInvite[];
   message: StoreMessage | null;
 }
 
 const EMPTY: Trip[] = [];
+const NO_INVITES: IncomingInvite[] = [];
 const PHOTO_BUCKET = "trip-photos";
 const PHOTO_URL_TTL = 60 * 60 * 24; // signed photo links last a day…
 const PHOTO_URL_REFRESH = 1000 * 60 * 60 * 12; // …and are renewed after 12 hours
@@ -50,7 +53,7 @@ const LEGACY_KEY = "tripplanner.trips";
 const LEGACY_BACKUP_KEY = "tripplanner.trips.imported";
 const IMPORT_LOCK_KEY = "tripplanner.importing";
 
-let state: State = { status: "idle", trips: EMPTY, message: null };
+let state: State = { status: "idle", trips: EMPTY, incoming: NO_INVITES, message: null };
 let userId: string | null = null;
 let started = false;
 let lastCreatedId: string | null = null;
@@ -92,7 +95,7 @@ function start() {
     userId = id;
     photoPaths.clear();
     photoUrls.clear();
-    set({ trips: EMPTY, status: id ? "loading" : "ready" });
+    set({ trips: EMPTY, incoming: NO_INVITES, status: id ? "loading" : "ready" });
     if (id) {
       // Supabase asks that no other Supabase calls run inside this callback
       setTimeout(() => {
@@ -126,12 +129,13 @@ function load(): Promise<void> {
 async function fetchAll() {
   const sb = supabase();
   const forUser = userId;
-  const [trips, items, checklist, invites, members] = await Promise.all([
+  const [trips, items, checklist, invites, members, incoming] = await Promise.all([
     sb.from("trips").select("id, destination, name, place, start_date, end_date, party, photo_path, budget, playlist_url, created_at").order("created_at", { ascending: false }),
     sb.from("trip_items").select("id, trip_id, kind, title, day, start_time, end_time, cost, booked, link").order("created_at"),
     sb.from("checklist_items").select("id, trip_id, text, done").order("created_at"),
-    sb.from("trip_invites").select("id, trip_id, email").not("email", "is", null).is("accepted_at", null).is("revoked_at", null).order("created_at"),
+    sb.from("trip_invites").select("id, trip_id, email, token").is("accepted_at", null).is("revoked_at", null).is("declined_at", null).order("created_at"),
     sb.from("trip_members").select("trip_id, user_id, role").order("joined_at"),
+    sb.rpc("my_invites"),
   ]);
   if (forUser !== userId) return; // signed out or switched account meanwhile
   const error = trips.error ?? items.error ?? checklist.error ?? invites.error ?? members.error;
@@ -176,8 +180,11 @@ async function fetchAll() {
         r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
         membersBy.get(r.id) ?? [],
         profiles,
+        forUser,
       ),
     ),
+    // Older databases without my_invites() just show no invite cards
+    incoming: incoming.error ? NO_INVITES : (incoming.data as IncomingRow[]).map(toIncoming),
   });
 }
 
@@ -203,7 +210,7 @@ function listen() {
   unlisten();
   const sb = supabase();
   channel = sb.channel(`trips-${userId}`);
-  for (const table of ["trips", "trip_members", "trip_items", "checklist_items"]) {
+  for (const table of ["trips", "trip_members", "trip_items", "checklist_items", "trip_invites"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, scheduleRefresh);
   }
   channel.subscribe();
@@ -286,7 +293,7 @@ async function insertTripContents(trip: Trip) {
   if (items.length) check(await sb.from("trip_items").insert(items));
   const checklist = checklistRows(trip);
   if (checklist.length) check(await sb.from("checklist_items").insert(checklist));
-  const invites = trip.invites.map((i) => ({ id: i.id, trip_id: trip.id, email: i.email.toLowerCase() }));
+  const invites = trip.invites.map((i) => ({ id: i.id, trip_id: trip.id, email: i.email.toLowerCase(), token: i.token }));
   if (invites.length) check(await sb.from("trip_invites").insert(invites));
   if (trip.photo?.startsWith("data:")) {
     const path = await uploadPhoto(trip.id, trip.photo);
@@ -335,7 +342,7 @@ export function updateTrip(id: string, patch: Partial<Omit<Trip, "id">>): void {
       const added = after.invites.filter((i) => !was.has(i.id));
       const revoked = before.invites.filter((i) => !now.has(i.id)).map((i) => i.id);
       if (added.length) {
-        check(await sb.from("trip_invites").insert(added.map((i) => ({ id: i.id, trip_id: id, email: i.email.toLowerCase() }))));
+        check(await sb.from("trip_invites").insert(added.map((i) => ({ id: i.id, trip_id: id, email: i.email.toLowerCase(), token: i.token }))));
       }
       if (revoked.length) {
         check(await sb.from("trip_invites").update({ revoked_at: new Date().toISOString() }).in("id", revoked));
@@ -376,6 +383,126 @@ export function removeTrip(id: string): void {
     }
     photoPaths.delete(id);
   });
+}
+
+// ------------------------------------------------------------------------------------------------
+// Invites and people
+// ------------------------------------------------------------------------------------------------
+
+interface IncomingRow {
+  token: string;
+  trip_id: string;
+  title: string;
+  destination: string;
+  start_date: string | null;
+  end_date: string | null;
+  party: Party;
+  invited_by_name: string | null;
+  invited_by_avatar: string | null;
+}
+
+function toIncoming(r: IncomingRow): IncomingInvite {
+  return {
+    token: r.token,
+    tripId: r.trip_id,
+    title: r.title,
+    destination: r.destination,
+    start: r.start_date,
+    end: r.end_date,
+    party: r.party,
+    invitedByName: r.invited_by_name,
+    invitedByAvatar: r.invited_by_avatar,
+  };
+}
+
+/** Shows a short notice at the bottom of the page */
+export function notify(text: string, kind: StoreMessage["kind"] = "info") {
+  set({ message: { kind, text } });
+}
+
+/** The full invite link for a token */
+export function inviteUrl(token: string): string {
+  return `${window.location.origin}/invite/${token}`;
+}
+
+/** Turns on the trip's share link (anyone with it can join). Returns its token right away. */
+export function turnOnShareLink(tripId: string): string | null {
+  const trip = state.trips.find((t) => t.id === tripId);
+  if (!trip) return null;
+  if (trip.shareLink) return trip.shareLink.token;
+  const link = { id: newId(), token: newId() };
+  setTrips((trips) => trips.map((t) => (t.id === tripId ? { ...t, shareLink: link } : t)));
+  enqueue("the invite link", async () => {
+    check(await supabase().from("trip_invites").insert({ id: link.id, trip_id: tripId, email: null, token: link.token }));
+  });
+  return link.token;
+}
+
+/** Turns the share link off: the old link stops working. A new one can be made later. */
+export function turnOffShareLink(tripId: string): void {
+  const link = state.trips.find((t) => t.id === tripId)?.shareLink;
+  if (!link) return;
+  setTrips((trips) => trips.map((t) => (t.id === tripId ? { ...t, shareLink: null } : t)));
+  enqueue("the invite link", async () => {
+    check(await supabase().from("trip_invites").update({ revoked_at: new Date().toISOString() }).eq("id", link.id));
+  });
+}
+
+/** The trip's owner takes someone off the trip */
+export function removeMember(tripId: string, memberId: string): void {
+  setTrips((trips) =>
+    trips.map((t) => (t.id === tripId ? { ...t, members: t.members.filter((m) => m.userId !== memberId) } : t)),
+  );
+  enqueue("that change", async () => {
+    const { data } = check(
+      await supabase().from("trip_members").delete().eq("trip_id", tripId).eq("user_id", memberId).select("user_id"),
+    );
+    if (!data?.length) throw new NoticeError("Only the person who created this trip can remove people.");
+  });
+}
+
+/** Leave a trip someone else created. Resolves false if it didn't work. */
+export async function leaveTrip(tripId: string): Promise<boolean> {
+  const before = state.trips;
+  setTrips((trips) => trips.filter((t) => t.id !== tripId));
+  const ok = await enqueue("that change", async () => {
+    const { data } = check(
+      await supabase().from("trip_members").delete().eq("trip_id", tripId).eq("user_id", userId!).select("user_id"),
+    );
+    if (!data?.length) throw new NoticeError("You can't leave a trip you created. You can delete it instead.");
+  });
+  if (!ok) set({ trips: before });
+  return ok;
+}
+
+/** Join a trip from an invite. Resolves to the trip's id, or an error message to show. */
+export async function acceptInvite(token: string): Promise<{ tripId: string } | { error: string }> {
+  const { data, error } = await supabase().rpc("accept_invite", { invite_token: token });
+  if (error || !data) {
+    const known = ["no longer valid", "different email", "already been used", "Sign in"];
+    const message = error?.message ?? "";
+    return {
+      error: known.some((k) => message.includes(k))
+        ? message + "."
+        : "Couldn't join the trip. Check your connection and try again.",
+    };
+  }
+  set({ incoming: state.incoming.filter((i) => i.token !== token) });
+  await load();
+  return { tripId: data as string };
+}
+
+/** Say no to an invite. Email invites are marked declined; a share link just isn't used. */
+export async function declineInvite(token: string): Promise<boolean> {
+  const before = state.incoming;
+  set({ incoming: before.filter((i) => i.token !== token) });
+  const { error } = await supabase().rpc("decline_invite", { invite_token: token });
+  if (error) {
+    set({ incoming: before });
+    fail("Couldn't decline the invite. Check your connection and try again.", error);
+    return false;
+  }
+  return true;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -481,9 +608,11 @@ function fromLegacy(raw: Partial<Trip>): Trip | null {
     })),
     checklist: (raw.checklist ?? []).map((c) => ({ ...c, id: newId() })),
     members: [],
+    shareLink: null,
+    role: "owner",
     invites: (raw.invites ?? []).flatMap((i: Invite | string) => {
       const email = (typeof i === "string" ? i : i?.email)?.trim();
-      return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? [{ id: newId(), email }] : [];
+      return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? [{ id: newId(), email, token: newId() }] : [];
     }),
     createdAt: raw.createdAt ?? new Date().toISOString(),
   };
@@ -500,7 +629,7 @@ function subscribe(listener: () => void) {
 }
 
 const getState = () => state;
-const serverState: State = { status: "idle", trips: EMPTY, message: null };
+const serverState: State = { status: "idle", trips: EMPTY, incoming: NO_INVITES, message: null };
 
 function useStore(): State {
   return useSyncExternalStore(subscribe, getState, () => serverState);
@@ -522,6 +651,11 @@ export function useHydrated(): boolean {
 /** An error or notice to show (save failed, trips moved from this browser, …) */
 export function useStoreMessage(): [StoreMessage | null, () => void] {
   return [useStore().message, () => set({ message: null })];
+}
+
+/** Email invites waiting for the signed-in person */
+export function useIncomingInvites(): IncomingInvite[] {
+  return useStore().incoming;
 }
 
 /** The trip created most recently in this session, used to animate its card in. */

@@ -35,6 +35,9 @@ export default function DeleteTripDialog({ trip, onCancel, onConfirm }: Props) {
   useEffect(() => () => void (document.body.style.overflow = ""), []);
 
   const items = current ? current.plans.length + current.todos.length : 0;
+  // Someone who joined a trip leaves it instead of deleting it for everyone
+  const leaving = current?.role === "editor";
+  const name = current && (current.name || current.destination);
 
   return (
     <dialog
@@ -52,14 +55,21 @@ export default function DeleteTripDialog({ trip, onCancel, onConfirm }: Props) {
         <button className={modal.modalClose} aria-label="Close" onClick={() => ref.current?.close()}>
           <CloseIcon />
         </button>
-        <h2 id="delete-trip-title">Delete trip?</h2>
+        <h2 id="delete-trip-title">{leaving ? "Leave trip?" : "Delete trip?"}</h2>
       </div>
       <div className={modal.modalBody}>
-        <p id="delete-trip-desc" className={modal.modalLead}>
-          <strong style={{ color: "var(--ink)" }}>{current && (current.name || current.destination)}</strong> will be deleted
-          {items > 0 ? `, along with its ${items} planned ${items === 1 ? "item" : "items"}, budget and checklist` : ""}.
-          This can&apos;t be undone.
-        </p>
+        {leaving ? (
+          <p id="delete-trip-desc" className={modal.modalLead}>
+            You&apos;ll stop seeing <strong style={{ color: "var(--ink)" }}>{name}</strong>. Everyone else on the trip keeps
+            it, and you can rejoin with a new invite.
+          </p>
+        ) : (
+          <p id="delete-trip-desc" className={modal.modalLead}>
+            <strong style={{ color: "var(--ink)" }}>{name}</strong> will be deleted for everyone on it
+            {items > 0 ? `, along with its ${items} planned ${items === 1 ? "item" : "items"}, budget and checklist` : ""}.
+            This can&apos;t be undone.
+          </p>
+        )}
         <div className={itinerary.actions}>
           <button className={itinerary.cancelBtn} onClick={() => ref.current?.close()} autoFocus>
             Cancel
@@ -72,7 +82,7 @@ export default function DeleteTripDialog({ trip, onCancel, onConfirm }: Props) {
               ref.current?.close();
             }}
           >
-            Delete trip
+            {leaving ? "Leave trip" : "Delete trip"}
           </button>
         </div>
       </div>

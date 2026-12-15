@@ -86,6 +86,8 @@ export default function NewTripPage() {
       invites: [],
       playlist: null,
       members: [],
+      shareLink: null,
+      role: "owner",
       createdAt: new Date().toISOString(),
     });
     if (!saved) {
