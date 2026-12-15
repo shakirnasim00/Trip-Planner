@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ProfileForm from "@/components/profile/ProfileForm";
 
-export const metadata: Metadata = { title: "Your profile · Trip-Planner" };
+export const metadata: Metadata = { title: "Your profile" };
 
 export default function ProfilePage() {
   return (
