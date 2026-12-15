@@ -64,7 +64,7 @@ export default function TripCard({ trip, isNew, onRemove }: TripCardProps) {
       <button
         className={styles.remove}
         onClick={onRemove}
-        aria-label={`Delete ${trip.name || trip.destination} trip`}
+        aria-label={`${trip.role === "editor" ? "Leave" : "Delete"} ${trip.name || trip.destination} trip`}
       >
         <CloseIcon />
       </button>

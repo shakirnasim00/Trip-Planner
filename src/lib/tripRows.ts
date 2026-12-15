@@ -41,7 +41,9 @@ export interface ChecklistRow {
 export interface InviteRow {
   id: string;
   trip_id: string;
-  email: string;
+  /** null for the share link */
+  email: string | null;
+  token: string;
 }
 
 export interface MemberRow {
@@ -69,7 +71,9 @@ export function rowsToTrip(
   photoUrl: string | null,
   members: MemberRow[] = [],
   profiles: Map<string, ProfileRow> = new Map(),
+  myId: string | null = null,
 ): Trip {
+  const link = invites.filter((i) => i.email == null).at(-1);
   const plans: Plan[] = [];
   const todos: Todo[] = [];
   for (const i of items) {
@@ -91,7 +95,9 @@ export function rowsToTrip(
     todos,
     plans,
     checklist: checklist.map((c): ChecklistItem => ({ id: c.id, text: c.text, done: c.done })),
-    invites: invites.map((i): Invite => ({ id: i.id, email: i.email })),
+    invites: invites.filter((i) => i.email != null).map((i): Invite => ({ id: i.id, email: i.email!, token: i.token })),
+    shareLink: link ? { id: link.id, token: link.token } : null,
+    role: members.find((m) => m.user_id === myId)?.role ?? "editor",
     members: members.map((m): Member => {
       const p = profiles.get(m.user_id);
       return {

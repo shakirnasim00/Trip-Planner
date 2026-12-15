@@ -11,11 +11,13 @@ const NOTICES: Record<string, string> = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
+  const next = safeNext(params.next);
+  const notice = params.notice ? (NOTICES[params.notice] ?? null) : null;
   return (
     <LoginForm
-      next={safeNext(params.next)}
+      next={next}
       error={params.error ?? null}
-      notice={params.notice ? (NOTICES[params.notice] ?? null) : null}
+      notice={notice ?? (next.startsWith("/invite/") ? "Sign in or create an account to join the trip you were invited to." : null)}
     />
   );
 }

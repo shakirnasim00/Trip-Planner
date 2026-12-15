@@ -497,3 +497,42 @@
 .playlistRow { margin-top: 4px; }
 .playlistTip { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
 .dangerText { color: var(--error); }
+
+/* Invite dialog sections */
+.inviteModal .modalBody { max-height: min(80vh, 720px); overflow-y: auto; }
+.inviteModal .inviteHeading { font-size: 16px; font-weight: 600; margin: 28px 0 10px; }
+.inviteModal .modalLead + .inviteHeading { margin-top: 0; }
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.linkBtn:hover { background: var(--fill); }
+.linkBtn svg { width: 18px; height: 18px; }
+.inlineText {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.inlineText svg { width: 14px; height: 14px; }
+.inviteNote .inlineText { font-size: 13px; padding: 0; }
+.confirmInline { display: inline-flex; gap: 14px; }
+.inviteRow .person { font-size: 36px; }
