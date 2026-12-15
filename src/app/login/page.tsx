@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LoginForm from "@/components/auth/LoginForm";
 import { safeNext } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Sign in · Trip-Planner" };
+export const metadata: Metadata = { title: "Sign in" };
 
 const NOTICES: Record<string, string> = {
   link: "That link has been used or opened in a different browser. If you just confirmed your email, sign in below.",

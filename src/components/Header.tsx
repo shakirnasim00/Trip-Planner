@@ -13,9 +13,9 @@ export default function Header({ onExit }: HeaderProps) {
   return (
     <header className={styles.topbar}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label="Trip-Planner home">
+        <Link href="/" className={styles.brand} aria-label="nextstop home">
           <LogoMark />
-          tripplanner
+          nextstop
         </Link>
         {onExit ? (
           <button className={styles.pill} onClick={onExit}>

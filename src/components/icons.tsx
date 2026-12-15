@@ -4,10 +4,10 @@ import type { Party, PlanKind } from "@/lib/types";
 type P = SVGProps<SVGSVGElement>;
 const base = { viewBox: "0 0 32 32", "aria-hidden": true } as const;
 
+/** nextstop's mark: a navigation arrow pointing up and to the right */
 export const LogoMark = (p: P) => (
-  <svg {...base} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" {...p}>
-    <path d="M16 29s9-8.3 9-15.2A9 9 0 0 0 7 13.8C7 20.7 16 29 16 29z" />
-    <path d="M11.5 15.5l3-1 1-3.5 1 3.5 3 1-3 1-1 3.5-1-3.5z" fill="currentColor" strokeWidth={1} />
+  <svg {...base} fill="currentColor" stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" {...p}>
+    <path d="M28 4.2 4.4 14.4l10.3 3.4 3.5 10.1z" />
   </svg>
 );
 

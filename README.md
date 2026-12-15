@@ -1,6 +1,7 @@
-# Trip-Planner
+# nextstop
 
-Plan trips with the people you're going with. (Working name — rename once we pick one.)
+Plan trips with the people you're going with. Live at https://trip-planner-henna-xi.vercel.app
+(the repository keeps its original Trip-Planner name).
 
 Built with **Next.js 16 (App Router) + TypeScript**, styled with CSS Modules.
 
@@ -84,14 +85,22 @@ moved into the account the first time someone signs in on that browser.
 
 ## Next up
 
-- [x] Itinerary page
-- [x] Edit plans and change trip dates
-- [x] Destination suggestions while typing (Photon / OpenStreetMap; free text still allowed)
-- [ ] Drag plans on the itinerary
-- [x] Sign in with Google or email and password (Supabase Auth)
-- [x] Save trips in Supabase instead of the browser
-- [x] Deploy to Vercel
-- [x] Invites and share links (join or decline; leave or remove people)
-- [ ] Custom domain
-- [x] Photo uploads to Supabase Storage instead of inline data
-- [ ] Real email invites and profile pictures in Who's going
+Done: itinerary, editing, budget, destination suggestions, sign-in (Google or email), trips and
+photos in Supabase, Vercel deploy, invites (share links and email, join or decline), Who's going
+pictures, Spotify playlist card, nextstop branding.
+
+App features
+- [ ] Drag plans on the itinerary to another time or day
+- [ ] Spotify Option B: connect Spotify accounts, search and add songs in the app (development mode allows ~25 approved users)
+
+Before sharing more widely
+- [ ] Custom domain (Hostinger → Vercel), then update Supabase Site URL and Redirect URLs
+- [ ] Real invite emails, sent automatically (needs the domain, then an email service such as Resend)
+- [ ] Sign-up and reset emails from our own sender (same email service; Supabase's default is rate-limited)
+- [ ] Switch destination search from Photon (free) to a paid provider
+
+Small fixes
+- [ ] On a phone with no trips, a stray › arrow shows beside "Plan a New Trip"
+
+Good to know: Supabase's free plan pauses a project after about a week with no activity.
+If trips stop loading, sign in to supabase.com and press Restore.

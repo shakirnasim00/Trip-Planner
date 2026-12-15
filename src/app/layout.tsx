@@ -3,7 +3,7 @@ import "@fontsource-variable/dm-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trip-Planner",
+  title: { default: "nextstop", template: "%s · nextstop" },
   description: "Plan trips with the people you're going with.",
 };
 

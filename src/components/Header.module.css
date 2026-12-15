@@ -18,14 +18,14 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--brand);
-  font-weight: 700;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
   font-size: 21px;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.5px;
   text-decoration: none;
 }
-.brand svg { width: 30px; height: 30px; }
+.brand svg { width: 24px; height: 24px; }
 .avatar {
   width: 42px;
   height: 42px;

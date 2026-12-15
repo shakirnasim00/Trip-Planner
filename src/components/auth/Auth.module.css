@@ -9,15 +9,15 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 28px;
-  color: var(--brand);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
   font-size: 23px;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.5px;
   text-decoration: none;
 }
-.brand svg { width: 32px; height: 32px; }
+.brand svg { width: 26px; height: 26px; }
 .card {
   width: min(440px, 100%);
   padding: clamp(24px, 5vw, 40px);

@@ -221,9 +221,9 @@ export default function LoginForm({ next, error: initialError, notice }: Props) 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <main className={styles.page}>
-      <Link href="/" className={styles.brand} aria-label="Trip-Planner home">
+      <Link href="/" className={styles.brand} aria-label="nextstop home">
         <LogoMark />
-        tripplanner
+        nextstop
       </Link>
       <section className={styles.card}>{children}</section>
     </main>
