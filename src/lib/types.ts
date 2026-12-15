@@ -72,6 +72,15 @@ export interface TripPlace {
   osmId: string | null;
 }
 
+/** Someone who has joined the trip (the creator included) */
+export interface Member {
+  userId: string;
+  name: string;
+  /** Profile picture URL, or null to show their initial */
+  avatar: string | null;
+  role: "owner" | "editor";
+}
+
 export interface Trip {
   id: string;
   destination: string;
@@ -87,10 +96,14 @@ export interface Trip {
   photo: string | null;
   /** Total budget in CAD */
   budget: number | null;
+  /** Spotify playlist link (https://open.spotify.com/playlist/…), or null */
+  playlist: string | null;
   todos: Todo[];
   plans: Plan[];
   checklist: ChecklistItem[];
   invites: Invite[];
+  /** People on the trip, in the order they joined. Read-only: changed by joining, not by updateTrip. */
+  members: Member[];
   createdAt: string;
 }
 

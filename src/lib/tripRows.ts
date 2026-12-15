@@ -2,7 +2,7 @@
  * Converting between the app's Trip shape and the database tables (see supabase/migrations).
  * Pure functions, no Supabase calls, so they're easy to test.
  */
-import type { ChecklistItem, Invite, Party, Plan, PlanKind, Todo, Trip, TripPlace } from "./types";
+import type { ChecklistItem, Invite, Member, Party, Plan, PlanKind, Todo, Trip, TripPlace } from "./types";
 
 export interface TripRow {
   id: string;
@@ -14,6 +14,7 @@ export interface TripRow {
   party: Party;
   photo_path: string | null;
   budget: number | null;
+  playlist_url: string | null;
   created_at: string;
 }
 
@@ -43,6 +44,19 @@ export interface InviteRow {
   email: string;
 }
 
+export interface MemberRow {
+  trip_id: string;
+  user_id: string;
+  role: "owner" | "editor";
+}
+
+export interface ProfileRow {
+  id: string;
+  email: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+}
+
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : null);
 const num = (n: number | string | null) => (n == null ? null : Number(n));
 
@@ -53,6 +67,8 @@ export function rowsToTrip(
   checklist: ChecklistRow[],
   invites: InviteRow[],
   photoUrl: string | null,
+  members: MemberRow[] = [],
+  profiles: Map<string, ProfileRow> = new Map(),
 ): Trip {
   const plans: Plan[] = [];
   const todos: Todo[] = [];
@@ -71,10 +87,20 @@ export function rowsToTrip(
     party: row.party,
     photo: photoUrl,
     budget: num(row.budget),
+    playlist: row.playlist_url ?? null,
     todos,
     plans,
     checklist: checklist.map((c): ChecklistItem => ({ id: c.id, text: c.text, done: c.done })),
     invites: invites.map((i): Invite => ({ id: i.id, email: i.email })),
+    members: members.map((m): Member => {
+      const p = profiles.get(m.user_id);
+      return {
+        userId: m.user_id,
+        name: p?.display_name || p?.email?.split("@")[0] || "",
+        avatar: p?.avatar_url ?? null,
+        role: m.role,
+      };
+    }),
     createdAt: row.created_at,
   };
 }
@@ -89,6 +115,7 @@ export function tripColumns(t: Trip) {
     end_date: t.end,
     party: t.party,
     budget: t.budget,
+    playlist_url: t.playlist,
   };
 }
 

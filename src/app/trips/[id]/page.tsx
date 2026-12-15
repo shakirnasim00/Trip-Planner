@@ -17,6 +17,7 @@ import Wishlist from "@/components/trip/Wishlist";
 import styles from "@/components/trip/TripDetails.module.css";
 import WhosGoing from "@/components/trip/WhosGoing";
 import { longRange, nightsBetween, tripDays } from "@/lib/dates";
+import PlaylistCard from "@/components/trip/PlaylistCard";
 import { TripSkeleton } from "@/components/Skeletons";
 import { useHydrated, useTrip } from "@/lib/tripStore";
 import { PARTY_LABEL } from "@/lib/types";
@@ -102,6 +103,7 @@ export default function TripDetailsPage() {
 
           <aside className={styles.side}>
             <BudgetCard trip={trip} onEdit={(editing) => setPlanDialog({ editing })} />
+            <PlaylistCard trip={trip} />
           </aside>
         </div>
       </main>
