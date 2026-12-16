@@ -97,7 +97,7 @@ Before sharing more widely
 - [ ] Custom domain (Hostinger → Vercel), then update Supabase Site URL and Redirect URLs
 - [ ] Real invite emails, sent automatically (needs the domain, then an email service such as Resend)
 - [ ] Sign-up and reset emails from our own sender (same email service; Supabase's default is rate-limited)
-- [ ] Switch destination search from Photon (free) to a paid provider
+- [x] Destination search through our own `/api/places` route: Geoapify (key in `GEOAPIFY_API_KEY`), Photon as backup
 
 Small fixes
 - [ ] On a phone with no trips, a stray › arrow shows beside "Plan a New Trip"
