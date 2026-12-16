@@ -24,6 +24,7 @@ export interface ItemRow {
   kind: PlanKind;
   title: string;
   day: string | null;
+  end_day: string | null;
   start_time: string | null;
   end_time: string | null;
   cost: number | null;
@@ -78,7 +79,7 @@ export function rowsToTrip(
   const todos: Todo[] = [];
   for (const i of items) {
     const common = { id: i.id, kind: i.kind, cost: num(i.cost), booked: i.booked, link: i.link };
-    if (i.day) plans.push({ ...common, title: i.title, day: i.day, start: hhmm(i.start_time), end: hhmm(i.end_time) });
+    if (i.day) plans.push({ ...common, title: i.title, day: i.day, endDay: i.end_day ?? null, start: hhmm(i.start_time), end: hhmm(i.end_time) });
     else todos.push({ ...common, text: i.title, done: false });
   }
   return {
@@ -134,6 +135,7 @@ export function itemRows(t: Trip): ItemRow[] {
       kind: p.kind,
       title: p.title.slice(0, 80),
       day: p.day,
+      end_day: p.start ? null : (p.endDay ?? null),
       start_time: p.start,
       end_time: p.start ? p.end : null,
       cost: p.cost,
@@ -146,6 +148,7 @@ export function itemRows(t: Trip): ItemRow[] {
       kind: x.kind,
       title: x.text.slice(0, 80),
       day: null,
+      end_day: null,
       start_time: null,
       end_time: null,
       cost: x.cost,

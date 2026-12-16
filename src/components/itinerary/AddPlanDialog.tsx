@@ -54,6 +54,10 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
   const [link, setLink] = useState("");
   const [when, setWhen] = useState<When>("day");
   const [day, setDay] = useState("");
+  // Multi-day ("Just a day" only): the last day, and which end the next day tap sets
+  const [multi, setMulti] = useState(false);
+  const [endDay, setEndDay] = useState("");
+  const [picking, setPicking] = useState<"start" | "end">("start");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
@@ -76,6 +80,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         setBooked(p.booked);
         setLink(p.link ?? "");
         setDay(days.includes(p.day) ? p.day : fallbackDay);
+        setMulti(!!p.endDay && days.includes(p.day) && days.includes(p.endDay));
+        setEndDay(p.endDay && days.includes(p.endDay) ? p.endDay : "");
         setWhen(!hasDays ? "unsure" : p.start ? "time" : "day");
         setStart(p.start ?? "");
         setEnd(p.end ?? "");
@@ -111,6 +117,9 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     setLink("");
     setStart("");
     setEnd("");
+    setMulti(false);
+    setEndDay("");
+    setPicking("start");
     setError("");
     setConfirming(false);
     onClose();
@@ -149,6 +158,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         todos: wasTodo ? trip.todos.map((t) => (t.id === id ? item : t)) : [...trip.todos, item],
       });
     } else {
+      const multiDay = when === "day" && multi;
+      if (multiDay && !endDay) return setError("Pick the last day too.");
       if (when === "time" && !start) return setError("Pick a start time.");
       if (when === "time" && end && toMinutes(end) <= toMinutes(start)) {
         return setError("The end time needs to be after the start time.");
@@ -159,6 +170,7 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
         kind,
         title: name,
         day,
+        endDay: multiDay ? endDay : null,
         start: timed ? start : null,
         end: timed && end ? end : null,
         cost: price,
@@ -351,13 +363,67 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
             </p>
           ) : (
             <div className={styles.whenFields} key={when}>
-              <div className={styles.dayChips} role="radiogroup" aria-label="Day">
-                {days.map((d, i) => (
-                  <button key={d} role="radio" aria-checked={day === d} onClick={() => setDay(d)}>
-                    <strong>Day {i + 1}</strong>
-                    <span>{fmt(parseIso(d), { weekday: "short", month: "short", day: "numeric" })}</span>
+              {when === "day" && days.length > 1 && (
+                <div className={styles.multiRow}>
+                  <button
+                    role="switch"
+                    aria-checked={multi}
+                    className={`${styles.bookedToggle} ${styles.multiToggle} ${multi ? styles.isMulti : ""}`}
+                    onClick={() => {
+                      setMulti(!multi);
+                      setEndDay("");
+                      setPicking("start");
+                      setError("");
+                    }}
+                  >
+                    <span className={styles.knob}>{multi && <CheckIcon />}</span>
+                    Multiple days
                   </button>
-                ))}
+                  {multi && (
+                    <span className={styles.multiHint} aria-live="polite">
+                      {endDay
+                        ? `${shortDay(day)} – ${shortDay(endDay)} · ${days.indexOf(endDay) - days.indexOf(day) + 1} days`
+                        : picking === "end"
+                          ? "Now tap the last day"
+                          : "Tap the first day, then the last"}
+                    </span>
+                  )}
+                </div>
+              )}
+              <div
+                className={styles.dayChips}
+                role={multi && when === "day" ? "group" : "radiogroup"}
+                aria-label={multi && when === "day" ? "Days" : "Day"}
+              >
+                {days.map((d, i) => {
+                  const ranged = multi && when === "day";
+                  const selected = d === day || (ranged && d === endDay);
+                  const inside = ranged && !!endDay && d > day && d < endDay;
+                  return (
+                    <button
+                      key={d}
+                      role={ranged ? undefined : "radio"}
+                      aria-checked={ranged ? undefined : selected}
+                      aria-pressed={ranged ? selected || inside : undefined}
+                      className={`${selected ? styles.chipOn : ""} ${inside ? styles.chipIn : ""}`}
+                      onClick={() => {
+                        setError("");
+                        if (!ranged) return setDay(d);
+                        if (picking === "end" && d > day) {
+                          setEndDay(d);
+                          setPicking("start");
+                        } else {
+                          setDay(d);
+                          setEndDay("");
+                          setPicking("end");
+                        }
+                      }}
+                    >
+                      <strong>Day {i + 1}</strong>
+                      <span>{fmt(parseIso(d), { weekday: "short", month: "short", day: "numeric" })}</span>
+                    </button>
+                  );
+                })}
               </div>
               {when === "time" && (
                 <div className={styles.times}>
@@ -426,6 +492,8 @@ export default function AddPlanDialog({ trip, days, open, editing, onClose, onSa
     </dialog>
   );
 }
+
+const shortDay = (d: string) => fmt(parseIso(d), { month: "short", day: "numeric" });
 
 /** "$1,250.50" → 1250.5; blank → null; anything invalid → undefined */
 function parseCost(input: string): number | null | undefined {
