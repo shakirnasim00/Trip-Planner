@@ -7,9 +7,9 @@ import Header from "@/components/Header";
 import { ChevronLeft, ItineraryIcon, PlusIcon } from "@/components/icons";
 import AddPlanDialog, { type Editing } from "@/components/itinerary/AddPlanDialog";
 import itinerary from "@/components/itinerary/Itinerary.module.css";
-import TripCover from "@/components/TripCover";
 import BeforeYouGo from "@/components/trip/BeforeYouGo";
 import BudgetCard from "@/components/trip/BudgetCard";
+import CoverPhoto from "@/components/trip/CoverPhoto";
 import DatesDialog from "@/components/trip/DatesDialog";
 import TripNotFound from "@/components/trip/TripNotFound";
 import TripTitle from "@/components/trip/TripTitle";
@@ -81,9 +81,7 @@ export default function TripDetailsPage() {
           </div>
         </div>
 
-        <div className={styles.photo}>
-          <TripCover trip={trip} alt={`Cover photo for ${trip.destination}`} />
-        </div>
+        <CoverPhoto trip={trip} />
 
         <div className={styles.layout}>
           <div className={styles.main}>
