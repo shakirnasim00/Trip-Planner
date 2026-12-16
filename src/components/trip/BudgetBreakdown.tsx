@@ -115,7 +115,9 @@ export default function BudgetBreakdown({ trip, onEdit }: { trip: Trip; onEdit: 
           + {unpriced} item{unpriced === 1 ? "" : "s"} without a price yet
         </p>
       )}
-      <p className={styles.chipHint}>Tap an item to edit it, or its price to mark it booked.</p>
+      {priced.length > 0 && (
+        <p className={styles.chipHint}>Tap an item to edit it, or its price to mark it booked.</p>
+      )}
     </div>
   );
 }
