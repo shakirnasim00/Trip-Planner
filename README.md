@@ -91,7 +91,7 @@ pictures, Spotify playlist card, nextstop branding.
 
 App features
 - [ ] Drag plans on the itinerary to another time or day
-- [ ] Spotify Option B: connect Spotify accounts, search and add songs in the app (development mode allows ~25 approved users)
+- Spotify Option B (search and add songs in the app) is shelved: since Feb 2026 Spotify caps development-mode apps at 5 connected accounts and requires the owner to have Premium. The paste-a-link card stays.
 
 Before sharing more widely
 - [ ] Custom domain (Hostinger → Vercel), then update Supabase Site URL and Redirect URLs

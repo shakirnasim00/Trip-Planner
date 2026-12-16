@@ -12,10 +12,12 @@ export default function PlaylistCard({ trip }: { trip: Trip }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
+  // After "Start a playlist": the name we copied, so the steps can mention it
+  const [started, setStarted] = useState<string | null>(null);
   const showForm = !trip.playlist || editing;
 
-  function save() {
-    const link = parsePlaylistLink(value);
+  function save(input = value) {
+    const link = parsePlaylistLink(input);
     if (!link) {
       setError("That doesn't look like a Spotify playlist link. In Spotify, tap Share → Copy link to playlist.");
       return;
@@ -24,6 +26,16 @@ export default function PlaylistCard({ trip }: { trip: Trip }) {
     setEditing(false);
     setValue("");
     setError("");
+    setStarted(null);
+  }
+
+  /** Copy a ready-made playlist name; the link itself opens Spotify to create it there */
+  function startPlaylist() {
+    const name = `nextstop · ${trip.name || trip.destination}`;
+    navigator.clipboard?.writeText(name).then(
+      () => setStarted(name),
+      () => setStarted(""),
+    ) ?? setStarted("");
   }
 
   function cancel() {
@@ -79,12 +91,20 @@ export default function PlaylistCard({ trip }: { trip: Trip }) {
                 setValue(e.target.value);
                 setError("");
               }}
+              onPaste={(e) => {
+                // A whole valid link pasted into an empty box saves straight away
+                const text = e.clipboardData.getData("text");
+                if (!value.trim() && parsePlaylistLink(text)) {
+                  e.preventDefault();
+                  save(text);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") save();
                 if (e.key === "Escape" && trip.playlist) cancel();
               }}
             />
-            <button className={styles.addBtn} disabled={!value.trim()} onClick={save}>
+            <button className={styles.addBtn} disabled={!value.trim()} onClick={() => save()}>
               {trip.playlist ? "Save" : "Add"}
             </button>
           </div>
@@ -108,9 +128,36 @@ export default function PlaylistCard({ trip }: { trip: Trip }) {
             </div>
           )}
           {!trip.playlist && (
-            <p className={styles.playlistTip}>
-              Tip: make it a collaborative playlist in Spotify and everyone can add songs.
-            </p>
+            <>
+              <div className={styles.playlistStart}>
+                <span>No playlist yet?</span>
+                <a
+                  href="https://open.spotify.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.textBtn}
+                  onClick={startPlaylist}
+                >
+                  Start one in Spotify
+                  <ExternalLinkIcon />
+                </a>
+              </div>
+              {started !== null && (
+                <p className={styles.playlistSteps} role="status">
+                  {started ? (
+                    <>
+                      Copied <strong>{started}</strong>. In Spotify, create a new playlist, paste that as its name, then
+                      copy its link and paste it above.
+                    </>
+                  ) : (
+                    <>In Spotify, create a new playlist, then copy its link and paste it above.</>
+                  )}
+                </p>
+              )}
+              <p className={styles.playlistTip}>
+                Tip: make it a collaborative playlist in Spotify and everyone can add songs.
+              </p>
+            </>
           )}
         </>
       )}

@@ -33,6 +33,8 @@ export default function DayCalendar({ trip, days, onEdit }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const allDay = lanes(trip.plans.filter((p) => !p.start), days);
+
   function remove(plan: Plan) {
     updateTrip(trip.id, { plans: trip.plans.filter((p) => p.id !== plan.id) });
   }
@@ -40,28 +42,40 @@ export default function DayCalendar({ trip, days, onEdit }: Props) {
   return (
     <div className={styles.scroller} ref={scroller} style={{ "--days": days.length } as CSSProperties}>
       <div className={styles.grid}>
-        <div className={styles.corner} />
-        {days.map((day, i) => {
-          const date = parseIso(day);
-          const allDay = trip.plans.filter((p) => p.day === day && !p.start);
-          return (
-            <div key={day} className={`${styles.dayHead} ${day === today ? styles.isToday : ""}`}>
-              <h3>
-                Day {i + 1} <span aria-hidden>·</span> {fmt(date, { month: "long" })} {ordinal(date.getDate())}
-              </h3>
-              <span className={styles.weekday}>{fmt(date, { weekday: "long" })}</span>
-              {allDay.length > 0 && (
-                <ul className={styles.allDay}>
-                  {allDay.map((p) => (
-                    <li key={p.id}>
-                      <Capsule kind={p.kind} title={p.title} onEdit={() => onEdit(p)} onRemove={() => remove(p)} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })}
+        {/* Pinned header: day headings, then all-day plans as bars that stretch across the days they cover */}
+        <div className={styles.head}>
+          <div className={styles.corner} />
+          {days.map((day, i) => {
+            const date = parseIso(day);
+            return (
+              <div
+                key={day}
+                className={`${styles.dayHead} ${day === today ? styles.isToday : ""}`}
+                style={{ gridColumn: i + 2 }}
+              >
+                <h3>
+                  Day {i + 1} <span aria-hidden>·</span> {fmt(date, { month: "long" })} {ordinal(date.getDate())}
+                </h3>
+                <span className={styles.weekday}>{fmt(date, { weekday: "long" })}</span>
+              </div>
+            );
+          })}
+          {allDay.length > 0 && (
+            <ul className={styles.allDay}>
+              {allDay.map(({ plan, from, span, lane }) => (
+                <li key={plan.id} style={{ gridColumn: `${from} / span ${span}`, gridRow: lane + 1 }}>
+                  <Capsule
+                    kind={plan.kind}
+                    title={plan.title}
+                    detail={span > 1 ? `${span} days · ${shortDay(days[from - 1])} – ${shortDay(days[from + span - 2])}` : undefined}
+                    onEdit={() => onEdit(plan)}
+                    onRemove={() => remove(plan)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         <div className={styles.gutter} aria-hidden>
           {HOURS.slice(1).map((h) => (
@@ -88,6 +102,31 @@ export default function DayCalendar({ trip, days, onEdit }: Props) {
       </div>
     </div>
   );
+}
+
+const shortDay = (d: string) => fmt(parseIso(d), { month: "short", day: "numeric" });
+
+/**
+ * All-day plans as bars: which day column each starts in (1-based), how many days it covers
+ * (cut to the trip's dates), and a row so overlapping bars sit under each other.
+ */
+function lanes(plans: Plan[], days: string[]) {
+  const bars = plans
+    .map((plan) => {
+      const first = days.indexOf(plan.day);
+      if (first < 0) return null;
+      const last = plan.endDay ? days.findLastIndex((d) => d <= plan.endDay!) : first;
+      return { plan, from: first + 1, span: Math.max(1, last - first + 1) };
+    })
+    .filter((b) => b !== null)
+    .sort((a, b) => a.from - b.from || b.span - a.span);
+  const ends: number[] = []; // the last column used in each row
+  return bars.map((bar) => {
+    let lane = ends.findIndex((end) => end < bar.from);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = bar.from + bar.span - 1;
+    return { ...bar, lane };
+  });
 }
 
 function timeLabel(plan: Plan): string | undefined {

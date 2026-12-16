@@ -27,6 +27,8 @@ export interface Plan {
   title: string;
   /** ISO date (yyyy-mm-dd) within the trip */
   day: string;
+  /** Last day of a multi-day plan (all-day plans only), or null for a single day */
+  endDay: string | null;
   /** "HH:MM" (24h), or null for an all-day plan */
   start: string | null;
   /** "HH:MM" (24h); null means it shows as one hour long */

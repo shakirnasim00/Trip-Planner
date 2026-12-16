@@ -66,7 +66,10 @@ export default function DatesDialog({ trip, open, onClose }: Props) {
     updateTrip(trip.id, {
       start: nextStart,
       end: nextEnd,
-      plans: trip.plans.filter((p) => !outside.includes(p)),
+      // A multi-day plan that starts inside the new dates but runs past them is cut short at the new last day
+      plans: trip.plans
+        .filter((p) => !outside.includes(p))
+        .map((p) => (p.endDay && nextEnd && p.endDay > nextEnd ? { ...p, endDay: nextEnd > p.day ? nextEnd : null } : p)),
       todos: [...trip.todos, ...moved],
     });
     ref.current?.close();

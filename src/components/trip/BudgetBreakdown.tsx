@@ -132,7 +132,11 @@ function itineraryLines(trip: Trip): Line[] {
       id: p.id,
       kind: p.kind,
       title: p.title,
-      when: [fmt(parseIso(p.day), { weekday: "short", month: "short", day: "numeric" }), p.start && fmtTime(p.start)]
+      when: [
+        fmt(parseIso(p.day), { weekday: "short", month: "short", day: "numeric" }) +
+          (p.endDay ? ` – ${fmt(parseIso(p.endDay), { weekday: "short", month: "short", day: "numeric" })}` : ""),
+        p.start && fmtTime(p.start),
+      ]
         .filter(Boolean)
         .join(" · "),
       cost: p.cost,
