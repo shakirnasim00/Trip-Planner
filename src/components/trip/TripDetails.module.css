@@ -517,6 +517,7 @@
 .playlistHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .playlistHead h3 { margin-bottom: 4px; }
 .playlistActions { display: flex; gap: 16px; }
+.spotifyLogo { width: 28px; height: 28px; flex: none; align-self: flex-start; }
 .playlistActions .textBtn { padding: 0; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
 .playlistActions svg { width: 14px; height: 14px; }
 .player { display: block; width: 100%; height: 352px; border: 0; border-radius: 12px; margin-top: 12px; background: var(--fill); }

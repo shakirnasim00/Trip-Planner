@@ -4,7 +4,7 @@ import { useState } from "react";
 import { parsePlaylistLink, playlistEmbedUrl } from "@/lib/spotify";
 import { updateTrip } from "@/lib/tripStore";
 import type { Trip } from "@/lib/types";
-import { ExternalLinkIcon } from "../icons";
+import { ExternalLinkIcon, SpotifyLogo } from "../icons";
 import styles from "./TripDetails.module.css";
 
 /** The trip's Spotify playlist: paste a link, and everyone on the trip gets the player */
@@ -48,6 +48,7 @@ export default function PlaylistCard({ trip }: { trip: Trip }) {
     <section className={`${styles.sideCard} ${styles.playlistCard}`} aria-labelledby="playlist-heading">
       <div className={styles.playlistHead}>
         <h3 id="playlist-heading">Playlist</h3>
+        {!trip.playlist && <SpotifyLogo className={styles.spotifyLogo} />}
         {trip.playlist && !editing && (
           <div className={styles.playlistActions}>
             <a href={trip.playlist} target="_blank" rel="noopener noreferrer" className={styles.textBtn}>
