@@ -522,6 +522,11 @@
 .player { display: block; width: 100%; height: 352px; border: 0; border-radius: 12px; margin-top: 12px; background: var(--fill); }
 .playlistRow { margin-top: 4px; }
 .playlistTip { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.playlistStart { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.playlistStart .textBtn { padding: 0; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.playlistStart svg { width: 13px; height: 13px; }
+.playlistSteps { font-size: 13px; line-height: 1.5; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--fill); color: var(--ink); }
+.playlistSteps strong { font-weight: 600; }
 .dangerText { color: var(--error); }
 
 /* Invite dialog sections */
