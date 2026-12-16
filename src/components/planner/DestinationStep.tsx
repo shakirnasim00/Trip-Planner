@@ -24,6 +24,8 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  // Suggestions couldn't be fetched (both place searches down): say so, typing still works
+  const [unavailable, setUnavailable] = useState(false);
   // The text we last searched for. Starts empty so a prefilled value doesn't pop the list open,
   // and isn't updated on a pick so picking doesn't search again
   const [query, setQuery] = useState("");
@@ -41,11 +43,13 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
           setPlaces(found);
           setActive(-1);
           setLoading(false);
+          setUnavailable(false);
         })
         .catch(() => {
           if (ctrl.signal.aborted) return;
           setPlaces([]);
           setLoading(false);
+          setUnavailable(true);
         });
     }, 250);
     return () => {
@@ -124,6 +128,12 @@ export default function DestinationStep({ value, onChange, onSubmit }: Props) {
           <ArrowRight />
         </button>
       </div>
+
+      {unavailable && open && !loading && query.trim().length >= 2 && (
+        <p className={styles.searchNote} role="status">
+          Suggestions aren&apos;t available right now. Type your destination and press Next.
+        </p>
+      )}
 
       {showList && (
         <ul
