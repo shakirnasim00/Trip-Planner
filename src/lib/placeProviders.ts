@@ -36,7 +36,7 @@ export function fromGeoapify(data: { results?: GeoapifyResult[] }): PlaceSuggest
     if (r.result_type && SKIP_TYPES.has(r.result_type)) continue;
     const name = r.name || r.city || r.county || r.state || r.country;
     if (!name || typeof r.lat !== "number" || typeof r.lon !== "number") continue;
-    const detail = detailFor(name, [r.city, r.county, r.state, r.country]);
+    const detail = detailFor(name, [r.city, r.state, r.country]);
     const key = `${name}|${detail}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -107,7 +107,7 @@ export function fromPhoton(data: { features?: PhotonFeature[] }): PlaceSuggestio
   for (const { geometry, properties: p } of data.features ?? []) {
     const [lon, lat] = geometry?.coordinates ?? [];
     if (!p.name || typeof lat !== "number" || typeof lon !== "number") continue;
-    const detail = detailFor(p.name, [p.city, p.county, p.state, p.country]);
+    const detail = detailFor(p.name, [p.city, p.state, p.country]);
     const key = `${p.name}|${detail}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -145,7 +145,7 @@ export async function searchPhoton(q: string): Promise<PlaceSuggestion[]> {
 
 // ------------------------------------------------------------------------------------------------
 
-/** Grey second line: the place's city, county, state and country, without repeats or its own name */
+/** Grey second line: the place's city, state and country (no county), without repeats or its own name */
 function detailFor(name: string, parts: (string | undefined)[]): string {
   return parts
     .filter((part, i, all): part is string => !!part && part !== name && all.indexOf(part) === i)
